@@ -4,23 +4,29 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Eelarveanaluutik.Api.Errors;
 
-public class ApiExceptionHandler : IExceptionHandler
+public class ApiExceptionHandler(ILogger<ApiExceptionHandler> logger) : IExceptionHandler
 {
     public async ValueTask<bool> TryHandleAsync(HttpContext context, Exception exception, CancellationToken cancellationToken)
     {
+        if (exception is OperationCanceledException && context.RequestAborted.IsCancellationRequested) return false;
         var status = exception switch
         {
             RequestValidationException => StatusCodes.Status400BadRequest,
             InvalidCredentialsException => StatusCodes.Status401Unauthorized,
-            EmailConflictException => StatusCodes.Status409Conflict,
-            _ => 0
+            EmailConflictException or CategoryNameConflictException => StatusCodes.Status409Conflict,
+            ArgumentException => StatusCodes.Status400BadRequest,
+            BadHttpRequestException badRequest => badRequest.StatusCode,
+            _ => StatusCodes.Status500InternalServerError
         };
-        if (status == 0) return false;
+        if (status >= 500) logger.LogError(exception, "Unhandled request error at {Path}", context.Request.Path);
+        else logger.LogWarning("Request returned {StatusCode} at {Path}", status, context.Request.Path);
+
         ProblemDetails problem = exception is RequestValidationException validation
             ? new ValidationProblemDetails(validation.Errors) { Title = validation.Message }
-            : new ProblemDetails { Title = exception.Message };
+            : new ProblemDetails { Title = status >= 500 ? "An unexpected error occurred." : exception.Message };
         problem.Status = status;
         problem.Instance = context.Request.Path;
+        problem.Extensions["traceId"] = context.TraceIdentifier;
         context.Response.StatusCode = status;
         await context.Response.WriteAsJsonAsync(problem, options: null, contentType: "application/problem+json", cancellationToken);
         return true;
