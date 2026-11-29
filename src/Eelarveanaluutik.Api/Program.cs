@@ -1,4 +1,5 @@
 using Eelarveanaluutik.Api.Data;
+using Eelarveanaluutik.Api.Documentation;
 using Eelarveanaluutik.Api.Errors;
 using Eelarveanaluutik.Api.Models;
 using Eelarveanaluutik.Api.Security;
@@ -31,6 +32,10 @@ builder.Services.AddProblemDetails(options => options.CustomizeProblemDetails = 
     context.ProblemDetails.Instance ??= context.HttpContext.Request.Path;
 });
 builder.Services.AddExceptionHandler<ApiExceptionHandler>();
+builder.Services.AddApiDocumentation();
+builder.Services.AddCors(options => options.AddPolicy("React", policy => policy
+    .WithOrigins(builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [])
+    .AllowAnyHeader().AllowAnyMethod()));
 
 var app = builder.Build();
 
@@ -58,6 +63,12 @@ if (args.Contains("--create-admin"))
 
 app.UseExceptionHandler();
 app.UseStatusCodePages();
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
+app.UseCors("React");
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();

@@ -1,0 +1,48 @@
+@baseUrl = http://localhost:5151
+@email = user@example.com
+@password = ExamplePassword1!
+@token = {{login.response.body.$.accessToken}}
+@adminToken = PASTE_ADMIN_ACCESS_TOKEN
+
+### API status
+GET {{baseUrl}}/api/health
+
+### Register
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "displayName": "User",
+  "password": "{{password}}"
+}
+
+### Login
+# @name login
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "password": "{{password}}"
+}
+
+### Current account
+GET {{baseUrl}}/api/auth/me
+Authorization: Bearer {{token}}
+
+### Own categories
+GET {{baseUrl}}/api/categories
+Authorization: Bearer {{token}}
+
+### Create a Worker account as Admin
+POST {{baseUrl}}/api/admin/accounts
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "email": "worker@example.com",
+  "displayName": "Worker",
+  "password": "ExampleWorkerPassword1!",
+  "role": "Service"
+}
