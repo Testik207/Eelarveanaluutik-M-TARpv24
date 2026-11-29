@@ -4,14 +4,32 @@ using Eelarveanaluutik.Api.Models;
 using Eelarveanaluutik.Api.Security;
 using Eelarveanaluutik.Api.Services;
 using Eelarveanaluutik.Contracts;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
-builder.Services.AddControllers();
+builder.Services.AddControllers().ConfigureApiBehaviorOptions(options =>
+{
+    options.InvalidModelStateResponseFactory = context =>
+    {
+        var problem = new ValidationProblemDetails(context.ModelState)
+        {
+            Status = StatusCodes.Status400BadRequest, Instance = context.HttpContext.Request.Path
+        };
+        problem.Extensions["traceId"] = context.HttpContext.TraceIdentifier;
+        var result = new BadRequestObjectResult(problem);
+        result.ContentTypes.Add("application/problem+json");
+        return result;
+    };
+});
 builder.Services.AddPersistence(builder.Configuration, builder.Environment);
 builder.Services.AddApplicationServices();
 builder.Services.AddAppAuthentication(builder.Configuration);
-builder.Services.AddProblemDetails();
+builder.Services.AddProblemDetails(options => options.CustomizeProblemDetails = context =>
+{
+    context.ProblemDetails.Extensions["traceId"] = context.HttpContext.TraceIdentifier;
+    context.ProblemDetails.Instance ??= context.HttpContext.Request.Path;
+});
 builder.Services.AddExceptionHandler<ApiExceptionHandler>();
 
 var app = builder.Build();
@@ -39,6 +57,7 @@ if (args.Contains("--create-admin"))
 }
 
 app.UseExceptionHandler();
+app.UseStatusCodePages();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
