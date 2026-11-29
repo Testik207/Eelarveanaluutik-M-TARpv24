@@ -1,6 +1,8 @@
 using Eelarveanaluutik.Api.Data;
 using Eelarveanaluutik.Api.Models;
+using Eelarveanaluutik.Api.Services;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 
 namespace Eelarveanaluutik.Api.Repositories;
 
@@ -15,6 +17,15 @@ public class UserRepository(BudgetDbContext context) : IUserRepository
     public async Task AddAsync(AppUser user, CancellationToken cancellationToken = default)
     {
         context.Users.Add(user);
-        await context.SaveChangesAsync(cancellationToken);
+        try
+        {
+            await context.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException error) when (error.InnerException is PostgresException
+               { SqlState: PostgresErrorCodes.UniqueViolation, ConstraintName: "IX_Users_NormalizedEmail" })
+        {
+            context.Entry(user).State = EntityState.Detached;
+            throw new EmailConflictException();
+        }
     }
 }
