@@ -13,6 +13,8 @@ setting monthly budgets and analysing spending.
 
 Requires .NET 10 SDK and Node.js 24. Run these commands from the repository root.
 
+Configure the signing key using [authentication setup](docs/AUTHENTICATION.md).
+
 API:
 
 ```powershell

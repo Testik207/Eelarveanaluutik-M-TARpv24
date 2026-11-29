@@ -1,0 +1,38 @@
+# Authentication
+
+Configure a private JWT signing key before starting the API:
+
+```powershell
+$jwtKey = node -e "console.log(require('node:crypto').randomBytes(32).toString('base64'))"
+dotnet user-secrets set "Jwt:SigningKey" "$jwtKey" --project src/Eelarveanaluutik.Api
+```
+
+`Jwt__SigningKey` is the equivalent environment variable. Tokens last 60 minutes.
+
+| Request | Access |
+| --- | --- |
+| `POST /api/auth/register` | Public, creates a User |
+| `POST /api/auth/login` | Public |
+| `GET /api/auth/me` | User, Admin, Service |
+| `GET /api/categories` | User, Admin, own categories only |
+| `POST /api/admin/accounts` | Admin, creates Admin or Service accounts |
+
+Registration needs `email`, `displayName` and a password of 8-128 characters.
+Login needs `email` and `password`. Both return an `accessToken`, `expiresAtUtc`
+and a user DTO. Send the token as `Authorization: Bearer <token>`.
+
+## First admin account
+
+After applying the database migration, configure the account and run:
+
+```powershell
+dotnet user-secrets set "AdminAccount:Email" "admin@example.com" --project src/Eelarveanaluutik.Api
+dotnet user-secrets set "AdminAccount:DisplayName" "Admin" --project src/Eelarveanaluutik.Api
+dotnet user-secrets set "AdminAccount:Password" "YOUR_ADMIN_PASSWORD" --project src/Eelarveanaluutik.Api
+dotnet run --project src/Eelarveanaluutik.Api --launch-profile http -- --create-admin
+dotnet user-secrets remove "AdminAccount:Password" --project src/Eelarveanaluutik.Api
+```
+
+This creates an account once and does not reset existing accounts. Log in as the
+admin to create a Worker account through `POST /api/admin/accounts` with the
+same fields and `"role": "Service"`.
