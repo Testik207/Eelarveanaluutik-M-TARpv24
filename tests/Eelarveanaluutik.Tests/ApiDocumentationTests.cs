@@ -26,6 +26,13 @@ public class ApiDocumentationTests
         var example = register.GetProperty("requestBody").GetProperty("content").GetProperty("application/json").GetProperty("example");
         Assert.Equal("user@example.com", example.GetProperty("email").GetString());
         Assert.True(paths.GetProperty("/api/categories").GetProperty("get").GetProperty("responses").TryGetProperty("403", out _));
+        Assert.True(paths.GetProperty("/api/categories").GetProperty("post").GetProperty("responses").TryGetProperty("201", out _));
+        Assert.True(paths.GetProperty("/api/categories/{id}").GetProperty("delete").GetProperty("responses").TryGetProperty("409", out _));
+        var createTransaction = paths.GetProperty("/api/transactions").GetProperty("post");
+        Assert.True(createTransaction.GetProperty("responses").TryGetProperty("201", out _));
+        Assert.Equal("Expense", createTransaction.GetProperty("requestBody").GetProperty("content").GetProperty("application/json").GetProperty("example").GetProperty("type").GetString());
+        Assert.True(paths.GetProperty("/api/transactions/{id}").GetProperty("put").GetProperty("responses").TryGetProperty("400", out _));
+        Assert.True(paths.GetProperty("/api/transactions/{id}").GetProperty("delete").GetProperty("responses").TryGetProperty("204", out _));
         var ui = await client.GetAsync("/swagger/index.html");
         Assert.Equal(HttpStatusCode.OK, ui.StatusCode);
         Assert.Contains("swagger-ui-bundle.js", await ui.Content.ReadAsStringAsync());

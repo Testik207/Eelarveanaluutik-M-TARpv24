@@ -21,6 +21,7 @@ public class RequestDocumentationFilter : IOperationFilter
             "api/auth/login" => """{"email":"user@example.com","password":"ExamplePassword1!"}""",
             "api/admin/accounts" => """{"email":"worker@example.com","displayName":"Worker","password":"ExamplePassword1!","role":"Service"}""",
             var path when path?.StartsWith("api/categories", StringComparison.Ordinal) == true => """{"name":"Food"}""",
+            var path when path?.StartsWith("api/transactions", StringComparison.Ordinal) == true => """{"categoryId":"20000000-0000-0000-0000-000000000002","amount":12.50,"type":"Expense","date":"2026-11-30","description":"Groceries"}""",
             _ => null
         };
         if (example is not null && operation.RequestBody?.Content?.TryGetValue("application/json", out var content) == true && content is OpenApiMediaType media)

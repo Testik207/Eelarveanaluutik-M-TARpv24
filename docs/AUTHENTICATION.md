@@ -14,7 +14,8 @@ dotnet user-secrets set "Jwt:SigningKey" "$jwtKey" --project src/Eelarveanaluuti
 | `POST /api/auth/register` | Public, creates a User |
 | `POST /api/auth/login` | Public |
 | `GET /api/auth/me` | User, Admin, Service |
-| `GET /api/categories` | User, Admin, own categories only |
+| `/api/categories` CRUD | User, Admin, own categories only |
+| `/api/transactions` CRUD | User, Admin, own transactions only |
 | `POST /api/admin/accounts` | Admin, creates Admin or Service accounts |
 
 Registration needs `email`, `displayName` and a password of 8-128 characters.

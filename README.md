@@ -33,6 +33,7 @@ npm.cmd run dev
 Open http://127.0.0.1:5173. The API status endpoint is http://localhost:5151/api/health.
 Swagger is available at http://localhost:5151/swagger in Development.
 Use **Authorize** to enter an access token. [requests.http](requests.http) contains API examples.
+Category and transaction CRUD use the signed-in user's records. Amounts are positive EUR values with at most two decimal places; types are `Income` or `Expense`.
 
 Worker, in a separate terminal:
 
