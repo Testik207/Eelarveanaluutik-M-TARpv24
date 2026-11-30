@@ -13,7 +13,8 @@ public class ApiExceptionHandler(ILogger<ApiExceptionHandler> logger) : IExcepti
         {
             RequestValidationException => StatusCodes.Status400BadRequest,
             InvalidCredentialsException => StatusCodes.Status401Unauthorized,
-            EmailConflictException or CategoryNameConflictException => StatusCodes.Status409Conflict,
+            EmailConflictException or CategoryNameConflictException or CategoryInUseException => StatusCodes.Status409Conflict,
+            RecordNotFoundException => StatusCodes.Status404NotFound,
             ArgumentException => StatusCodes.Status400BadRequest,
             BadHttpRequestException badRequest => badRequest.StatusCode,
             _ => StatusCodes.Status500InternalServerError
