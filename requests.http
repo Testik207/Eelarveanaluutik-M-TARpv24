@@ -3,6 +3,8 @@
 @password = ExamplePassword1!
 @token = {{login.response.body.$.accessToken}}
 @adminToken = PASTE_ADMIN_ACCESS_TOKEN
+@categoryId = {{createCategory.response.body.$.id}}
+@transactionId = {{createTransaction.response.body.$.id}}
 
 ### API status
 GET {{baseUrl}}/api/health
@@ -33,6 +35,72 @@ Authorization: Bearer {{token}}
 
 ### Own categories
 GET {{baseUrl}}/api/categories
+Authorization: Bearer {{token}}
+
+### Create category
+# @name createCategory
+POST {{baseUrl}}/api/categories
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Food"
+}
+
+### Get category
+GET {{baseUrl}}/api/categories/{{categoryId}}
+Authorization: Bearer {{token}}
+
+### Rename category
+PUT {{baseUrl}}/api/categories/{{categoryId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Groceries"
+}
+
+### Create transaction
+# @name createTransaction
+POST {{baseUrl}}/api/transactions
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "categoryId": "{{categoryId}}",
+  "amount": 12.50,
+  "type": "Expense",
+  "date": "2026-11-30",
+  "description": "Groceries"
+}
+
+### Own transactions
+GET {{baseUrl}}/api/transactions
+Authorization: Bearer {{token}}
+
+### Get transaction
+GET {{baseUrl}}/api/transactions/{{transactionId}}
+Authorization: Bearer {{token}}
+
+### Update transaction
+PUT {{baseUrl}}/api/transactions/{{transactionId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "categoryId": "{{categoryId}}",
+  "amount": 15.75,
+  "type": "Expense",
+  "date": "2026-11-30",
+  "description": "Updated groceries"
+}
+
+### Delete transaction
+DELETE {{baseUrl}}/api/transactions/{{transactionId}}
+Authorization: Bearer {{token}}
+
+### Delete category
+DELETE {{baseUrl}}/api/categories/{{categoryId}}
 Authorization: Bearer {{token}}
 
 ### Create a Worker account as Admin
