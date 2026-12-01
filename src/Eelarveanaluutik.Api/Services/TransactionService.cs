@@ -7,10 +7,11 @@ namespace Eelarveanaluutik.Api.Services;
 
 public class TransactionService(ITransactionRepository transactions, ICategoryRepository categories) : ITransactionService
 {
-    public async Task<IReadOnlyList<TransactionDto>> ListAsync(Guid userId, CancellationToken cancellationToken = default)
+    public async Task<PageResult<TransactionDto>> ListAsync(Guid userId, TransactionQuery query, CancellationToken cancellationToken = default)
     {
-        var records = await transactions.ListForUserAsync(userId, cancellationToken);
-        return records.Select(ToDto).ToList();
+        Validate(query);
+        var result = await transactions.ListForUserAsync(userId, query, cancellationToken);
+        return new PageResult<TransactionDto>(result.Items.Select(ToDto).ToList(), result.TotalCount, result.Page, result.PageSize);
     }
 
     public async Task<TransactionDto> GetAsync(Guid userId, Guid id, CancellationToken cancellationToken = default) =>
@@ -56,7 +57,7 @@ public class TransactionService(ITransactionRepository transactions, ICategoryRe
         transaction.Description = request.Description.Trim();
     }
 
-    private static void Validate(TransactionRequest request)
+    private static void Validate(object request)
     {
         var errors = new List<ValidationResult>();
         if (!Validator.TryValidateObject(request, new ValidationContext(request), errors, validateAllProperties: true))

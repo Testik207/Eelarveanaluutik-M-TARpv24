@@ -1,6 +1,7 @@
 using Eelarveanaluutik.Api.Data;
 using Eelarveanaluutik.Api.Models;
 using Eelarveanaluutik.Api.Services;
+using Eelarveanaluutik.Contracts;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
@@ -8,9 +9,31 @@ namespace Eelarveanaluutik.Api.Repositories;
 
 public class TransactionRepository(BudgetDbContext context) : ITransactionRepository
 {
-    public async Task<IReadOnlyList<Transaction>> ListForUserAsync(Guid userId, CancellationToken cancellationToken = default) =>
-        await context.Transactions.AsNoTracking().Include(x => x.Category).Where(x => x.UserId == userId)
-            .OrderByDescending(x => x.Date).ThenBy(x => x.Id).ToListAsync(cancellationToken);
+    public async Task<PageResult<Transaction>> ListForUserAsync(Guid userId, TransactionQuery query, CancellationToken cancellationToken = default)
+    {
+        var records = context.Transactions.AsNoTracking().Where(x => x.UserId == userId);
+        if (query.From is { } from) records = records.Where(x => x.Date >= from);
+        if (query.To is { } to) records = records.Where(x => x.Date <= to);
+        if (query.Category is { } category) records = records.Where(x => x.CategoryId == category);
+        if (!string.IsNullOrWhiteSpace(query.Search))
+        {
+            var search = query.Search.Trim().Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_");
+            records = records.Where(x => EF.Functions.ILike(x.Description, "%" + search + "%", "\\"));
+        }
+        var count = await records.CountAsync(cancellationToken);
+        var ordered = (query.SortBy, query.SortDirection) switch
+        {
+            ("amount", "asc") => records.OrderBy(x => x.Amount),
+            ("amount", "desc") => records.OrderByDescending(x => x.Amount),
+            ("description", "asc") => records.OrderBy(x => x.Description),
+            ("description", "desc") => records.OrderByDescending(x => x.Description),
+            ("date", "asc") => records.OrderBy(x => x.Date),
+            _ => records.OrderByDescending(x => x.Date)
+        };
+        var items = await ordered.ThenBy(x => x.Id).Skip((query.Page - 1) * query.PageSize).Take(query.PageSize)
+            .Include(x => x.Category).ToListAsync(cancellationToken);
+        return new PageResult<Transaction>(items, count, query.Page, query.PageSize);
+    }
 
     public Task<Transaction?> GetForUserAsync(Guid userId, Guid id, CancellationToken cancellationToken = default) =>
         context.Transactions.Include(x => x.Category).SingleOrDefaultAsync(x => x.UserId == userId && x.Id == id, cancellationToken);

@@ -27,7 +27,7 @@ public class TransactionApiTests(PostgreSqlFixture fixture) : IClassFixture<Post
         Assert.Equal("Income", transaction.Type);
         Assert.Equal("Salary", transaction.CategoryName);
         Assert.Equal(1200m, (await client.GetFromJsonAsync<TransactionDto>(path))?.Amount);
-        Assert.Single((await client.GetFromJsonAsync<List<TransactionDto>>("/api/transactions"))!);
+        Assert.Single((await client.GetFromJsonAsync<PageResult<TransactionDto>>("/api/transactions"))!.Items);
 
         var update = await client.PutAsJsonAsync(path, Request(food.Id));
         Assert.Equal(HttpStatusCode.OK, update.StatusCode);
@@ -44,7 +44,7 @@ public class TransactionApiTests(PostgreSqlFixture fixture) : IClassFixture<Post
         Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync(path)).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await client.PutAsJsonAsync(path, Request(food.Id))).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await client.DeleteAsync(path)).StatusCode);
-        Assert.Empty((await client.GetFromJsonAsync<List<TransactionDto>>("/api/transactions"))!);
+        Assert.Empty((await client.GetFromJsonAsync<PageResult<TransactionDto>>("/api/transactions"))!.Items);
         Assert.Equal(HttpStatusCode.NoContent, (await client.DeleteAsync($"/api/categories/{food.Id}")).StatusCode);
     }
 
@@ -62,7 +62,7 @@ public class TransactionApiTests(PostgreSqlFixture fixture) : IClassFixture<Post
         Assert.Equal(HttpStatusCode.NotFound, (await other.GetAsync(path)).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await other.PutAsJsonAsync(path, Request(otherCategory.Id))).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await other.DeleteAsync(path)).StatusCode);
-        Assert.Empty((await other.GetFromJsonAsync<List<TransactionDto>>("/api/transactions"))!);
+        Assert.Empty((await other.GetFromJsonAsync<PageResult<TransactionDto>>("/api/transactions"))!.Items);
         Assert.Equal(HttpStatusCode.BadRequest, (await other.PostAsJsonAsync("/api/transactions", Request(category.Id))).StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, (await owner.PutAsJsonAsync(path, Request(otherCategory.Id))).StatusCode);
         Assert.Equal(category.Id, (await owner.GetFromJsonAsync<TransactionDto>(path))?.CategoryId);
@@ -95,7 +95,7 @@ public class TransactionApiTests(PostgreSqlFixture fixture) : IClassFixture<Post
             Assert.Equal(HttpStatusCode.BadRequest, (await client.PutAsJsonAsync($"/api/transactions/{original.Id}", payload)).StatusCode);
         }
         Assert.Equal(original, await client.GetFromJsonAsync<TransactionDto>($"/api/transactions/{original.Id}"));
-        Assert.Single((await client.GetFromJsonAsync<List<TransactionDto>>("/api/transactions"))!);
+        Assert.Single((await client.GetFromJsonAsync<PageResult<TransactionDto>>("/api/transactions"))!.Items);
         Assert.Equal(HttpStatusCode.BadRequest, (await client.PostAsJsonAsync("/api/transactions", Request(Guid.NewGuid()))).StatusCode);
     }
 
@@ -112,8 +112,8 @@ public class TransactionApiTests(PostgreSqlFixture fixture) : IClassFixture<Post
             userId = otherAccount.Id, categoryId = category.Id, amount = 10m, type = "Expense", date = "2026-11-30", description = "Test"
         });
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
-        Assert.Single((await owner.GetFromJsonAsync<List<TransactionDto>>("/api/transactions"))!);
-        Assert.Empty((await other.GetFromJsonAsync<List<TransactionDto>>("/api/transactions"))!);
+        Assert.Single((await owner.GetFromJsonAsync<PageResult<TransactionDto>>("/api/transactions"))!.Items);
+        Assert.Empty((await other.GetFromJsonAsync<PageResult<TransactionDto>>("/api/transactions"))!.Items);
     }
 
     [PostgreSqlFact]

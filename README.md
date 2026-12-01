@@ -34,6 +34,7 @@ Open http://127.0.0.1:5173. The API status endpoint is http://localhost:5151/api
 Swagger is available at http://localhost:5151/swagger in Development.
 Use **Authorize** to enter an access token. [requests.http](requests.http) contains API examples.
 Category and transaction CRUD use the signed-in user's records. Amounts are positive EUR values with at most two decimal places; types are `Income` or `Expense`.
+`GET /api/transactions` accepts `from`, `to`, `category`, `search`, `sortBy` (`date`, `amount`, `description`), `sortDirection` (`asc`, `desc`), `page` and `pageSize` (1-100). It returns `items`, `totalCount`, `page`, `pageSize` and `totalPages`.
 
 Worker, in a separate terminal:
 
