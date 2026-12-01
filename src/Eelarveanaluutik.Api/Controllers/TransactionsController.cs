@@ -13,13 +13,14 @@ namespace Eelarveanaluutik.Api.Controllers;
 [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
 public class TransactionsController(ITransactionService transactions) : ControllerBase
 {
-    /// <summary>List the current user's transactions.</summary>
+    /// <summary>Search the current user's transactions with filters, sorting and pagination.</summary>
     [HttpGet]
-    [ProducesResponseType<IReadOnlyList<TransactionDto>>(StatusCodes.Status200OK)]
-    public async Task<ActionResult<IReadOnlyList<TransactionDto>>> List(CancellationToken cancellationToken)
+    [ProducesResponseType<PageResult<TransactionDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<PageResult<TransactionDto>>> List([FromQuery] TransactionQuery query, CancellationToken cancellationToken)
     {
         if (!Guid.TryParse(User.FindFirstValue("sub"), out var userId)) return Unauthorized();
-        return Ok(await transactions.ListAsync(userId, cancellationToken));
+        return Ok(await transactions.ListAsync(userId, query, cancellationToken));
     }
 
     /// <summary>Get one of the current user's transactions.</summary>

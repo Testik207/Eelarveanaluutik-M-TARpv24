@@ -78,6 +78,10 @@ Content-Type: application/json
 GET {{baseUrl}}/api/transactions
 Authorization: Bearer {{token}}
 
+### Filter, sort and page transactions
+GET {{baseUrl}}/api/transactions?from=2026-12-01&to=2026-12-31&category={{categoryId}}&search=groceries&sortBy=amount&sortDirection=desc&page=1&pageSize=20
+Authorization: Bearer {{token}}
+
 ### Get transaction
 GET {{baseUrl}}/api/transactions/{{transactionId}}
 Authorization: Bearer {{token}}
