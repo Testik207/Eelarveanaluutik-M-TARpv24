@@ -1,17 +1,35 @@
 # Database setup
 
-Only the API connects to PostgreSQL. Store the connection string with .NET user secrets
-or the `ConnectionStrings__BudgetDatabase` environment variable.
+Use PostgreSQL 17 on `localhost:5432`. Install it from
+[postgresql.org](https://www.postgresql.org/download/windows/) and start the PostgreSQL service.
+Only the API connects to the database.
+
+## Create the database
+
+Open SQL Shell (psql), connect to `localhost`, port `5432`, database `postgres`,
+as the `postgres` user with the password chosen during installation. Run once:
+
+```sql
+CREATE ROLE eelarve_app LOGIN;
+\password eelarve_app
+CREATE DATABASE eelarveanaluutik OWNER eelarve_app;
+```
+
+The `\password` command asks for a new password for `eelarve_app`.
+
+## Configure the API
 
 From the repository root:
 
 ```powershell
 dotnet tool restore
-dotnet user-secrets set "ConnectionStrings:BudgetDatabase" "Host=YOUR_HOST;Port=5432;Database=YOUR_DATABASE;Username=YOUR_USER;Password=YOUR_PASSWORD;SSL Mode=VerifyFull" --project src/Eelarveanaluutik.Api
+dotnet user-secrets set "ConnectionStrings:BudgetDatabase" "Host=localhost;Port=5432;Database=eelarveanaluutik;Username=eelarve_app;Password=YOUR_PASSWORD;SSL Mode=Disable" --project src/Eelarveanaluutik.Api
 dotnet ef database update --project src/Eelarveanaluutik.Api -- --environment Development
 ```
 
-Use the connection details and TLS settings supplied by the database provider.
+Replace `YOUR_PASSWORD` with the password set for `eelarve_app`.
+The connection string stays in local .NET user secrets. The equivalent environment
+variable is `ConnectionStrings__BudgetDatabase`. `SSL Mode=Disable` is for the local database.
 Migrations are applied explicitly. Running the update command again keeps existing data.
 The API status endpoint can run without a database connection.
 

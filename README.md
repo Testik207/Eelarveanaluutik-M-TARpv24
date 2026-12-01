@@ -11,9 +11,10 @@ setting monthly budgets and analysing spending.
 
 ## Run
 
-Requires .NET 10 SDK and Node.js 24. Run these commands from the repository root.
+Requires .NET 10 SDK, Node.js 24 and PostgreSQL 17. Run these commands from the repository root.
 
-Configure the signing key using [authentication setup](docs/AUTHENTICATION.md).
+Set up the [local database](docs/DATABASE.md) and configure the signing key using
+[authentication setup](docs/AUTHENTICATION.md).
 
 API:
 
