@@ -31,6 +31,7 @@ npm.cmd run dev
 ```
 
 Open http://127.0.0.1:5173. The API status endpoint is http://localhost:5151/api/health.
+Create an account or log in on the website. The session survives a page refresh and ends on logout or token expiry.
 Swagger is available at http://localhost:5151/swagger in Development.
 Use **Authorize** to enter an access token. [requests.http](requests.http) contains API examples.
 Category and transaction CRUD use the signed-in user's records. Amounts are positive EUR values with at most two decimal places; types are `Income` or `Expense`.
@@ -51,6 +52,14 @@ See [database setup](docs/DATABASE.md) for connection and migration commands.
 
 ```powershell
 dotnet test Eelarveanaluutik.sln
+```
+
+React checks, from `web`:
+
+```powershell
+npm.cmd test
+npm.cmd run lint
+npm.cmd run build
 ```
 
 Database integration tests run when `TEST_POSTGRES_CONNECTION` is set.

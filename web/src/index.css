@@ -15,11 +15,11 @@ body {
   min-width: 320px;
 }
 
-button {
+button, input {
   font: inherit;
 }
 
-button:focus-visible {
+button:focus-visible, input:focus-visible, a:focus-visible {
   outline: 3px solid #95c9c1;
   outline-offset: 3px;
 }
