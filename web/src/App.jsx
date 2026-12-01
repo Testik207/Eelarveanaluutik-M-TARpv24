@@ -1,69 +1,40 @@
-import { useEffect, useState } from 'react'
+import { Navigate, Route, Routes } from 'react-router-dom'
+import AuthProvider from './auth/AuthProvider.jsx'
+import AuthForm from './auth/AuthForm.jsx'
+import { useAuth } from './auth/AuthContext.js'
 import './App.css'
 
-function App() {
-  const [connection, setConnection] = useState('loading')
-  const [refresh, setRefresh] = useState(0)
-
-  useEffect(() => {
-    const controller = new AbortController()
-
-    async function checkApi() {
-      try {
-        const response = await fetch('/api/health', { signal: controller.signal })
-        if (!response.ok) {
-          throw new Error('API request failed')
-        }
-
-        const result = await response.json()
-        if (result.status !== 'ok') {
-          throw new Error('Unexpected API response')
-        }
-
-        setConnection('connected')
-      } catch (error) {
-        if (error.name !== 'AbortError') {
-          setConnection('error')
-        }
-      }
-    }
-
-    checkApi()
-    return () => controller.abort()
-  }, [refresh])
-
-  function retryConnection() {
-    setConnection('loading')
-    setRefresh((value) => value + 1)
-  }
-
-  return (
-    <main className="page">
-      <header>
-        <p className="eyebrow">Isiklik eelarve</p>
-        <h1>Eelarveanalüütik</h1>
-        <p className="intro">Hoia oma tuludel ja kuludel silm peal.</p>
-      </header>
-
-      <section className="connection-card" aria-labelledby="connection-title">
-        <h2 id="connection-title">Serveriühendus</h2>
-        <div role="status" aria-live="polite">
-          {connection === 'loading' && <p>Kontrollin ühendust...</p>}
-          {connection === 'connected' && <p className="connected">Ühendus olemas</p>}
-          {connection === 'error' && (
-            <p className="error">Serveriga ei saa ühendust. Proovi uuesti.</p>
-          )}
-        </div>
-        <button
-          type="button"
-          onClick={retryConnection}
-          disabled={connection === 'loading'}
-        >
-          Kontrolli uuesti
-        </button>
-      </section>
-    </main>
-  )
+function Account() {
+  const { user, logout } = useAuth()
+  return <section className="card account-card">
+    <p className="eyebrow">Minu konto</p>
+    <h1>Tere, {user.displayName}!</h1>
+    <dl><div><dt>E-post</dt><dd>{user.email}</dd></div>
+      <div><dt>Roll</dt><dd>{user.role}</dd></div></dl>
+    <button type="button" onClick={logout}>Logi välja</button>
+  </section>
 }
 
-export default App
+function AuthRoutes() {
+  const { user, status, retrySession, logout } = useAuth()
+  if (status === 'checking') return <div className="card" role="status">Kontrollin seanssi...</div>
+  if (status === 'error') return <section className="card">
+    <h1>Ühendus puudub</h1>
+    <p className="error" role="alert">Kontot ei saanud kontrollida. Proovi uuesti.</p>
+    <div className="actions"><button type="button" onClick={retrySession}>Proovi uuesti</button>
+      <button type="button" className="secondary" onClick={logout}>Logi välja</button></div>
+  </section>
+  return <Routes>
+    <Route path="/login" element={user ? <Navigate to="/" replace /> : <AuthForm key="login" mode="login" />} />
+    <Route path="/register" element={user ? <Navigate to="/" replace /> : <AuthForm key="register" mode="register" />} />
+    <Route path="/" element={user ? <Account /> : <Navigate to="/login" replace />} />
+    <Route path="*" element={<Navigate to="/" replace />} />
+  </Routes>
+}
+
+export default function App() {
+  return <AuthProvider><main className="page">
+    <header className="brand">Eelarveanalüütik<span>Tulud. Kulud. Selge ülevaade.</span></header>
+    <AuthRoutes />
+  </main></AuthProvider>
+}

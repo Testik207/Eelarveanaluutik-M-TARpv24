@@ -16,11 +16,16 @@ dotnet user-secrets set "Jwt:SigningKey" "$jwtKey" --project src/Eelarveanaluuti
 | `GET /api/auth/me` | User, Admin, Service |
 | `/api/categories` CRUD | User, Admin, own categories only |
 | `/api/transactions` CRUD | User, Admin, own transactions only |
+| `/api/budgets/{month}` and monthly summary | User, Admin, own budget only |
 | `POST /api/admin/accounts` | Admin, creates Admin or Service accounts |
 
 Registration needs `email`, `displayName` and a password of 8-128 characters.
 Login needs `email` and `password`. Both return an `accessToken`, `expiresAtUtc`
 and a user DTO. Send the token as `Authorization: Bearer <token>`.
+
+The React client stores the token and expiry in `sessionStorage` and verifies a
+restored session through `/api/auth/me`. Logout, expiry or an API `401` clears
+the session. Passwords are not stored in the browser.
 
 ## First admin account
 
