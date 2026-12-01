@@ -107,6 +107,19 @@ Authorization: Bearer {{token}}
 DELETE {{baseUrl}}/api/categories/{{categoryId}}
 Authorization: Bearer {{token}}
 
+### Set monthly budget
+PUT {{baseUrl}}/api/budgets/2026-12
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "amount": 500.00
+}
+
+### Monthly summary
+GET {{baseUrl}}/api/budgets/2026-12/summary
+Authorization: Bearer {{token}}
+
 ### Create a Worker account as Admin
 POST {{baseUrl}}/api/admin/accounts
 Authorization: Bearer {{adminToken}}

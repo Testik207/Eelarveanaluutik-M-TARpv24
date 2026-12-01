@@ -20,6 +20,7 @@ public class RequestDocumentationFilter : IOperationFilter
             "api/auth/register" => """{"email":"user@example.com","displayName":"User","password":"ExamplePassword1!"}""",
             "api/auth/login" => """{"email":"user@example.com","password":"ExamplePassword1!"}""",
             "api/admin/accounts" => """{"email":"worker@example.com","displayName":"Worker","password":"ExamplePassword1!","role":"Service"}""",
+            var path when path?.StartsWith("api/budgets", StringComparison.Ordinal) == true => """{"amount":500.00}""",
             var path when path?.StartsWith("api/categories", StringComparison.Ordinal) == true => """{"name":"Food"}""",
             var path when path?.StartsWith("api/transactions", StringComparison.Ordinal) == true => """{"categoryId":"20000000-0000-0000-0000-000000000002","amount":12.50,"type":"Expense","date":"2026-11-30","description":"Groceries"}""",
             _ => null
