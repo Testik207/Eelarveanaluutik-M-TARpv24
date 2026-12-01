@@ -9,6 +9,18 @@ namespace Eelarveanaluutik.Api.Repositories;
 
 public class TransactionRepository(BudgetDbContext context) : ITransactionRepository
 {
+    public async Task<TransactionTotals> GetTotalsForMonthAsync(Guid userId, DateOnly month, CancellationToken cancellationToken = default)
+    {
+        var lastDay = new DateOnly(month.Year, month.Month, DateTime.DaysInMonth(month.Year, month.Month));
+        return await context.Transactions.AsNoTracking()
+            .Where(x => x.UserId == userId && x.Date >= month && x.Date <= lastDay)
+            .GroupBy(_ => 1)
+            .Select(group => new TransactionTotals(
+                group.Sum(x => x.Type == TransactionType.Income ? x.Amount : 0),
+                group.Sum(x => x.Type == TransactionType.Expense ? x.Amount : 0)))
+            .SingleOrDefaultAsync(cancellationToken) ?? new TransactionTotals(0, 0);
+    }
+
     public async Task<PageResult<Transaction>> ListForUserAsync(Guid userId, TransactionQuery query, CancellationToken cancellationToken = default)
     {
         var records = context.Transactions.AsNoTracking().Where(x => x.UserId == userId);
