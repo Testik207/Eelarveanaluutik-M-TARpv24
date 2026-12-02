@@ -6,6 +6,7 @@ import Shell from './components/Shell.jsx'
 import Dashboard from './pages/Dashboard.jsx'
 import Transactions from './pages/Transactions.jsx'
 import Categories from './pages/Categories.jsx'
+import Rules from './pages/Rules.jsx'
 import './App.css'
 
 function Account() {
@@ -37,6 +38,7 @@ function AuthRoutes() {
       <Route path="/" element={<Dashboard />} />
       <Route path="/transactions" element={<Transactions />} />
       <Route path="/categories" element={<Categories />} />
+      <Route path="/rules" element={<Rules />} />
       <Route path="/account" element={<Account />} />
     </Route>
     <Route path="*" element={<Navigate to="/" replace />} />
