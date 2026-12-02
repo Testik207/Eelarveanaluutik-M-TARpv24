@@ -18,7 +18,7 @@ beforeEach(() => {
   vi.stubGlobal('fetch', fetchMock)
 })
 
-function show(path = '/') {
+function show(path = '/account') {
   return render(<StrictMode><MemoryRouter initialEntries={[path]}><App /></MemoryRouter></StrictMode>)
 }
 
@@ -50,7 +50,7 @@ describe('account forms', () => {
 
   it('registers with the fields expected by the API', async () => {
     const user = userEvent.setup()
-    fetchMock.mockResolvedValue(response({ ...session(), user: profile }, 201))
+    fetchMock.mockImplementation(async url => response(url === '/api/auth/register' ? { ...session(), user: profile } : { month: '2026-12', income: 0, expenses: 0, balance: 0, budgetAmount: null, remainingBudget: null, isOverBudget: false }, url === '/api/auth/register' ? 201 : 200))
     show('/register')
     await user.type(screen.getByLabelText('Nimi'), 'Mari')
     await fillLogin(user)
@@ -137,7 +137,7 @@ describe('sessions', () => {
   it('restores a session through the API using its bearer token', async () => {
     sessionStorage.setItem(sessionKey, JSON.stringify(session()))
     fetchMock.mockResolvedValue(response(profile))
-    show('/login')
+    show('/account')
     expect(await screen.findByRole('heading', { name: 'Tere, Mari!' })).toBeVisible()
     expect(fetchMock).toHaveBeenCalledWith('/api/auth/me', expect.objectContaining({
       headers: expect.objectContaining({ Authorization: 'Bearer test-token' }),
