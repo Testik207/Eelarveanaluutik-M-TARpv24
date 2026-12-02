@@ -39,6 +39,7 @@ Use **Authorize** to enter an access token. [requests.http](requests.http) conta
 Category and transaction CRUD use the signed-in user's records. Amounts are positive EUR values with at most two decimal places; types are `Income` or `Expense`.
 `GET /api/transactions` accepts `from`, `to`, `category`, `search`, `sortBy` (`date`, `amount`, `description`), `sortDirection` (`asc`, `desc`), `page` and `pageSize` (1-100). It returns `items`, `totalCount`, `page`, `pageSize` and `totalPages`.
 `PUT /api/budgets/{month}` sets the expense limit for a month in `yyyy-MM` format. `GET /api/budgets/{month}/summary` returns income, expenses, balance, remaining budget and an overspending flag. Budget values are `null` until a limit is set.
+`/api/category-rules` provides CRUD for the current user's keyword rules. `POST /api/category-rules/match` finds a category for a description or returns `204` if no rule matches. Matching is case-insensitive; higher priority wins, then longer keyword, then rule ID. Priorities range from 0 to 1000.
 
 Worker, in a separate terminal:
 

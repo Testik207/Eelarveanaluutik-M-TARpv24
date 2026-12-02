@@ -5,6 +5,7 @@
 @adminToken = PASTE_ADMIN_ACCESS_TOKEN
 @categoryId = {{createCategory.response.body.$.id}}
 @transactionId = {{createTransaction.response.body.$.id}}
+@ruleId = {{createRule.response.body.$.id}}
 
 ### API status
 GET {{baseUrl}}/api/health
@@ -118,6 +119,50 @@ Content-Type: application/json
 
 ### Monthly summary
 GET {{baseUrl}}/api/budgets/2026-12/summary
+Authorization: Bearer {{token}}
+
+### Own category rules
+GET {{baseUrl}}/api/category-rules
+Authorization: Bearer {{token}}
+
+### Create category rule
+# @name createRule
+POST {{baseUrl}}/api/category-rules
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "keyword": "Rimi",
+  "categoryId": "{{categoryId}}",
+  "priority": 10
+}
+
+### Get category rule
+GET {{baseUrl}}/api/category-rules/{{ruleId}}
+Authorization: Bearer {{token}}
+
+### Update category rule
+PUT {{baseUrl}}/api/category-rules/{{ruleId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "keyword": "Rimi Tallinn",
+  "categoryId": "{{categoryId}}",
+  "priority": 20
+}
+
+### Match a description (204 when no rule matches)
+POST {{baseUrl}}/api/category-rules/match
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "description": "Payment at RIMI TALLINN"
+}
+
+### Delete category rule
+DELETE {{baseUrl}}/api/category-rules/{{ruleId}}
 Authorization: Bearer {{token}}
 
 ### Create a Worker account as Admin

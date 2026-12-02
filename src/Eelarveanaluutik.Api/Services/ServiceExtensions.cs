@@ -13,6 +13,8 @@ public static class ServiceExtensions
         services.AddScoped<ICategoryService, CategoryService>();
         services.AddScoped<ITransactionService, TransactionService>();
         services.AddScoped<IBudgetService, BudgetService>();
+        services.AddScoped<ICategoryRuleRepository, CategoryRuleRepository>();
+        services.AddScoped<ICategoryRuleService, CategoryRuleService>();
         return services;
     }
 }
