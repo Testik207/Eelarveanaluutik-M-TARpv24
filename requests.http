@@ -6,6 +6,8 @@
 @categoryId = {{createCategory.response.body.$.id}}
 @transactionId = {{createTransaction.response.body.$.id}}
 @ruleId = {{createRule.response.body.$.id}}
+@importId = {{uploadImport.response.body.$.id}}
+@serviceToken = PASTE_SERVICE_ACCESS_TOKEN
 
 ### API status
 GET {{baseUrl}}/api/health
@@ -164,6 +166,31 @@ Content-Type: application/json
 ### Delete category rule
 DELETE {{baseUrl}}/api/category-rules/{{ruleId}}
 Authorization: Bearer {{token}}
+
+### Upload CSV
+# @name uploadImport
+POST {{baseUrl}}/api/imports
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=CsvImportBoundary
+
+--CsvImportBoundary
+Content-Disposition: form-data; name="file"; filename="sample-transactions.csv"
+Content-Type: text/csv
+
+< ./web/public/sample-transactions.csv
+--CsvImportBoundary--
+
+### Own import status
+GET {{baseUrl}}/api/imports/{{importId}}
+Authorization: Bearer {{token}}
+
+### Pending imports as Service
+GET {{baseUrl}}/api/imports/pending
+Authorization: Bearer {{serviceToken}}
+
+### Process the next batch as Service (repeat until Completed)
+POST {{baseUrl}}/api/imports/{{importId}}/process-batch?size=100
+Authorization: Bearer {{serviceToken}}
 
 ### Create a Worker account as Admin
 POST {{baseUrl}}/api/admin/accounts

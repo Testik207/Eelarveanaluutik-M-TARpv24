@@ -56,6 +56,8 @@ public class ImportUploadTests(PostgreSqlFixture fixture) : IClassFixture<Postgr
             using var response = await UploadAsync(client, csv, name);
             Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
             Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+            using var problem = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+            Assert.NotEmpty(problem.RootElement.GetProperty("errors").GetProperty("File").EnumerateArray());
         }
         using var missing = await client.PostAsync("/api/imports", new MultipartFormDataContent());
         Assert.Equal(HttpStatusCode.BadRequest, missing.StatusCode);
