@@ -15,6 +15,9 @@ public static class ServiceExtensions
         services.AddScoped<IBudgetService, BudgetService>();
         services.AddScoped<ICategoryRuleRepository, CategoryRuleRepository>();
         services.AddScoped<ICategoryRuleService, CategoryRuleService>();
+        services.AddScoped<IImportRepository, ImportRepository>();
+        services.AddScoped<ICsvImportParser, CsvImportParser>();
+        services.AddScoped<IImportService, ImportService>();
         return services;
     }
 }
