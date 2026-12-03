@@ -7,6 +7,7 @@ import Dashboard from './pages/Dashboard.jsx'
 import Transactions from './pages/Transactions.jsx'
 import Categories from './pages/Categories.jsx'
 import Rules from './pages/Rules.jsx'
+import Imports from './pages/Imports.jsx'
 import './App.css'
 
 function Account() {
@@ -39,6 +40,8 @@ function AuthRoutes() {
       <Route path="/transactions" element={<Transactions />} />
       <Route path="/categories" element={<Categories />} />
       <Route path="/rules" element={<Rules />} />
+      <Route path="/imports" element={<Imports />} />
+      <Route path="/imports/:importId" element={<Imports />} />
       <Route path="/account" element={<Account />} />
     </Route>
     <Route path="*" element={<Navigate to="/" replace />} />

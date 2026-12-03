@@ -35,6 +35,7 @@ Open http://127.0.0.1:5173. The API status endpoint is http://localhost:5151/api
 Create an account or log in on the website. The session survives a page refresh and ends on logout or token expiry.
 The website includes a monthly budget overview, transaction forms with filters and pagination, and category management.
 The rules page lets you manage keyword rules and try them against a transaction description.
+The CSV import page accepts uploads and shows processing progress and row errors. See [CSV imports](docs/IMPORTS.md) for the file format and processing endpoints.
 Swagger is available at http://localhost:5151/swagger in Development.
 Use **Authorize** to enter an access token. [requests.http](requests.http) contains API examples.
 Category and transaction CRUD use the signed-in user's records. Amounts are positive EUR values with at most two decimal places; types are `Income` or `Expense`.

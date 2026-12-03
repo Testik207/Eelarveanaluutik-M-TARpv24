@@ -4,6 +4,7 @@ export function ErrorMessage({ error }) {
   if (error.status === 400) message = Object.values(error.errors || {}).flat().join(' ') || 'Kontrolli sisestatud andmeid.'
   if (error.status === 403) message = 'Sul puudub selle toimingu jaoks õigus.'
   if (error.status === 404) message = 'Kirjet ei leitud. Värskenda lehte.'
+  if (error.status === 413) message = 'Fail on liiga suur. CSV suurus võib olla kuni 2 MiB.'
   if (error.status === 409) message = 'Kirjet ei saa salvestada või kustutada. Kontrolli nime ja kas kirje on kasutusel.'
   return <p className="error" role="alert">{message}</p>
 }

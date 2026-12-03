@@ -17,6 +17,8 @@ dotnet user-secrets set "Jwt:SigningKey" "$jwtKey" --project src/Eelarveanaluuti
 | `/api/categories` CRUD | User, Admin, own categories only |
 | `/api/transactions` CRUD | User, Admin, own transactions only |
 | `/api/budgets/{month}` and monthly summary | User, Admin, own budget only |
+| Upload and view `/api/imports` | User, Admin, own imports only |
+| `/api/imports/pending` and `process-batch` | Service |
 | `POST /api/admin/accounts` | Admin, creates Admin or Service accounts |
 
 Registration needs `email`, `displayName` and a password of 8-128 characters.

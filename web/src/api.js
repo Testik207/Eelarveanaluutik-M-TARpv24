@@ -8,12 +8,13 @@ export class ApiError extends Error {
 }
 
 export async function apiRequest(path, { token, body, signal, method = 'GET' } = {}) {
+  const isForm = body instanceof FormData
   const headers = { Accept: 'application/json' }
   if (token) headers.Authorization = `Bearer ${token}`
-  if (body !== undefined) headers['Content-Type'] = 'application/json'
+  if (body !== undefined && !isForm) headers['Content-Type'] = 'application/json'
   const response = await fetch(`/api${path}`, {
     method, headers, signal,
-    body: body === undefined ? undefined : JSON.stringify(body),
+    body: body === undefined || isForm ? body : JSON.stringify(body),
   })
   const data = response.status === 204 ? null : await response.json().catch(() => null)
   if (!response.ok) throw new ApiError(response.status, data)
