@@ -166,7 +166,7 @@ public class ImportRowValidatorTests
     public async Task RejectsInvalidBatchSizeBeforeOpeningATransaction()
     {
         var imports = new Mock<IImportRepository>(MockBehavior.Strict);
-        await Assert.ThrowsAsync<RequestValidationException>(() => new ImportProcessor(imports.Object).ProcessBatchAsync(Guid.NewGuid(), 101));
+        await Assert.ThrowsAsync<RequestValidationException>(() => new ImportProcessor(imports.Object, Mock.Of<Eelarveanaluutik.Api.Live.IImportNotifier>()).ProcessBatchAsync(Guid.NewGuid(), 101));
         imports.VerifyNoOtherCalls();
     }
 }

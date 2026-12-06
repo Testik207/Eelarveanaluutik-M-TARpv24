@@ -1,6 +1,7 @@
 using Eelarveanaluutik.Api.Data;
 using Eelarveanaluutik.Api.Documentation;
 using Eelarveanaluutik.Api.Errors;
+using Eelarveanaluutik.Api.Live;
 using Eelarveanaluutik.Api.Models;
 using Eelarveanaluutik.Api.Security;
 using Eelarveanaluutik.Api.Services;
@@ -26,6 +27,8 @@ builder.Services.AddControllers().ConfigureApiBehaviorOptions(options =>
 builder.Services.AddPersistence(builder.Configuration, builder.Environment);
 builder.Services.AddApplicationServices();
 builder.Services.AddAppAuthentication(builder.Configuration);
+builder.Services.AddSignalR();
+builder.Services.AddScoped<IImportNotifier, ImportNotifier>();
 builder.Services.AddProblemDetails(options => options.CustomizeProblemDetails = context =>
 {
     context.ProblemDetails.Extensions["traceId"] = context.HttpContext.TraceIdentifier;
@@ -72,6 +75,7 @@ app.UseCors("React");
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
+app.MapHub<ImportHub>("/ws/import", options => options.CloseOnAuthenticationExpiration = true);
 
 app.Run();
 

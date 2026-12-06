@@ -62,6 +62,7 @@ public class RepositoryTests(PostgreSqlFixture fixture) : IClassFixture<PostgreS
         var services = new ServiceCollection();
         services.AddPersistence(configuration, environment);
         services.AddApplicationServices();
+        services.AddScoped(_ => Moq.Mock.Of<Eelarveanaluutik.Api.Live.IImportNotifier>());
         await using var provider = services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
         var user = User();
         await using (var scope = provider.CreateAsyncScope())
