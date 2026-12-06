@@ -14,6 +14,7 @@ export default defineConfig({
     strictPort: true,
     proxy: {
       '/api': 'http://localhost:5151',
+      '/ws': { target: 'http://localhost:5151', ws: true },
     },
   },
 })

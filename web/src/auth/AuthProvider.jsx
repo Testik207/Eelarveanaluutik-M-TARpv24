@@ -18,6 +18,15 @@ export default function AuthProvider({ children }) {
     setAuth({ session: null, user: null, status: 'ready', notice })
   }, [])
 
+  const getAccessToken = useCallback(() => {
+    const session = sessionRef.current
+    if (!session || Date.parse(session.expiresAtUtc) <= Date.now()) {
+      logout(session?.accessToken, expiredMessage)
+      throw new ApiError(401)
+    }
+    return session.accessToken
+  }, [logout])
+
   const request = useCallback(async (path, options = {}) => {
     const session = sessionRef.current
     if (!session || Date.parse(session.expiresAtUtc) <= Date.now()) {
@@ -75,6 +84,6 @@ export default function AuthProvider({ children }) {
     user: auth.user, status: auth.status, notice: auth.notice,
     login: (values, signal) => authenticate('/auth/login', values, signal),
     register: (values, signal) => authenticate('/auth/register', values, signal),
-    logout: () => logout(), retrySession, request,
+    logout: () => logout(), retrySession, request, getAccessToken,
   }}>{children}</AuthContext.Provider>
 }
