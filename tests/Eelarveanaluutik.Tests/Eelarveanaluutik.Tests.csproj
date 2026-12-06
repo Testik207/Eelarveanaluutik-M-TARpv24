@@ -21,6 +21,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\src\Eelarveanaluutik.Worker\Eelarveanaluutik.Worker.csproj" />
     <ProjectReference Include="..\..\src\Eelarveanaluutik.Api\Eelarveanaluutik.Api.csproj" />
   </ItemGroup>
 
