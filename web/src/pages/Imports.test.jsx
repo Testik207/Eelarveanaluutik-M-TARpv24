@@ -6,6 +6,11 @@ import { AuthContext } from '../auth/AuthContext.js'
 import { apiRequest } from '../api.js'
 import Imports from './Imports.jsx'
 
+vi.mock('../live/importConnection.js', () => ({
+  createImportConnection: () => ({ start: async () => { throw new Error('Offline') }, stop: async () => {},
+    on: () => {}, onclose: () => {}, onreconnecting: () => {}, onreconnected: () => {} }),
+}))
+
 const initial = { id: 'one', fileName: 'sample.csv', status: 'Pending', totalRows: 2, processedRows: 0, failedRows: 0, importedRows: 0, errors: [], hasMoreErrors: false }
 function show(request, path = '/imports', extra = null) {
   return render(<MemoryRouter initialEntries={[path]}><AuthContext.Provider value={{ request }}>
