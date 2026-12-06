@@ -2,10 +2,11 @@ using System.Text.Json;
 using Eelarveanaluutik.Api.Models;
 using Eelarveanaluutik.Api.Repositories;
 using Eelarveanaluutik.Contracts;
+using Eelarveanaluutik.Api.Live;
 
 namespace Eelarveanaluutik.Api.Services;
 
-public class ImportProcessor(IImportRepository imports) : IImportProcessor
+public class ImportProcessor(IImportRepository imports, IImportNotifier notifier) : IImportProcessor
 {
     public async Task<IReadOnlyList<PendingImportDto>> ListPendingAsync(CancellationToken cancellationToken = default) =>
         (await imports.ListPendingAsync(cancellationToken)).Select(id => new PendingImportDto(id)).ToList();
@@ -46,6 +47,8 @@ public class ImportProcessor(IImportRepository imports) : IImportProcessor
         if (import.Status == ImportStatus.Completed) import.CompletedAtUtc = DateTime.UtcNow;
         await batch.CommitAsync(cancellationToken);
         // Return the same bounded error list as GET /api/imports/{id}, after the transaction commits.
-        return ImportService.ToDto(await imports.GetForUserAsync(import.UserId, import.Id, cancellationToken) ?? throw new RecordNotFoundException());
+        var result = ImportService.ToDto(await imports.GetForUserAsync(import.UserId, import.Id, cancellationToken) ?? throw new RecordNotFoundException());
+        await notifier.PublishAsync(import.UserId, result);
+        return result;
     }
 }

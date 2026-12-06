@@ -26,6 +26,15 @@ public static class AuthenticationExtensions
                 var jwt = configured.Value;
                 bearer.MapInboundClaims = false;
                 bearer.IncludeErrorDetails = false;
+                bearer.Events = new JwtBearerEvents
+                {
+                    OnMessageReceived = context =>
+                    {
+                        if (context.Request.Path.StartsWithSegments("/ws/import") && context.Request.Query.TryGetValue("access_token", out var token))
+                            context.Token = token;
+                        return Task.CompletedTask;
+                    }
+                };
                 bearer.TokenValidationParameters = new TokenValidationParameters
                 {
                     ValidateIssuer = true, ValidIssuer = jwt.Issuer,
