@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import AuthProvider from './auth/AuthProvider.jsx'
 import AuthForm from './auth/AuthForm.jsx'
@@ -10,6 +11,8 @@ import Rules from './pages/Rules.jsx'
 import Imports from './pages/Imports.jsx'
 import Reports from './pages/Reports.jsx'
 import './App.css'
+
+const Analytics = lazy(() => import('./pages/Analytics.jsx'))
 
 function Account() {
   const { user } = useAuth()
@@ -43,6 +46,7 @@ function AuthRoutes() {
       <Route path="/rules" element={<Rules />} />
       <Route path="/imports" element={<Imports />} />
       <Route path="/imports/:importId" element={<Imports />} />
+      <Route path="/analytics" element={<Suspense fallback={<p role="status">Laadin analüüsi...</p>}><Analytics /></Suspense>} />
       <Route path="/reports" element={<Reports />} />
       <Route path="/account" element={<Account />} />
     </Route>

@@ -21,6 +21,8 @@ public static class ServiceExtensions
         services.AddScoped<IImportProcessor, ImportProcessor>();
         services.AddScoped<IReportRepository, ReportRepository>();
         services.AddScoped<IReportService, ReportService>();
+        services.AddScoped<IAnalyticsRepository, AnalyticsRepository>();
+        services.AddScoped<IAnalyticsService, AnalyticsService>();
         return services;
     }
 }
