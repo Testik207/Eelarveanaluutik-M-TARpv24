@@ -12,7 +12,7 @@ public interface IImportApiClient
     Task<ImportDto> ProcessBatchAsync(Guid id, CancellationToken cancellationToken);
 }
 
-public class ImportApiClient(IHttpClientFactory clients, IOptions<ImportApiOptions> configured, TimeProvider time) : IImportApiClient
+public class ImportApiClient(IHttpClientFactory clients, IOptions<ImportApiOptions> configured, TimeProvider time) : IImportApiClient, IMonthlyReportApiClient
 {
     public const string ClientName = "ImportApi";
     private AuthResponse? authentication;
@@ -23,13 +23,17 @@ public class ImportApiClient(IHttpClientFactory clients, IOptions<ImportApiOptio
     public Task<ImportDto> ProcessBatchAsync(Guid id, CancellationToken cancellationToken) =>
         SendAsync<ImportDto>(HttpMethod.Post, $"api/imports/{id}/process-batch?size=100", cancellationToken);
 
-    private async Task<T> SendAsync<T>(HttpMethod method, string path, CancellationToken cancellationToken)
+    public Task<MonthlyReportRunDto> CreateMonthlyReportsAsync(string month, CancellationToken cancellationToken) =>
+        SendAsync<MonthlyReportRunDto>(HttpMethod.Post, "api/reports/monthly", cancellationToken, new MonthlyReportRequest { Month = month });
+
+    private async Task<T> SendAsync<T>(HttpMethod method, string path, CancellationToken cancellationToken, object? body = null)
     {
         using var client = clients.CreateClient(ClientName);
         for (var attempt = 0; attempt < 2; attempt++)
         {
             var token = await GetTokenAsync(client, cancellationToken);
             using var request = new HttpRequestMessage(method, path);
+            if (body is not null) request.Content = JsonContent.Create(body);
             request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
             using var response = await client.SendAsync(request, cancellationToken);
             if (response.StatusCode == HttpStatusCode.Unauthorized && attempt == 0)

@@ -19,6 +19,8 @@ public static class ServiceExtensions
         services.AddScoped<ICsvImportParser, CsvImportParser>();
         services.AddScoped<IImportService, ImportService>();
         services.AddScoped<IImportProcessor, ImportProcessor>();
+        services.AddScoped<IReportRepository, ReportRepository>();
+        services.AddScoped<IReportService, ReportService>();
         return services;
     }
 }

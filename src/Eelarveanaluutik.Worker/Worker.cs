@@ -2,7 +2,7 @@ using System.Text.Json;
 
 namespace Eelarveanaluutik.Worker;
 
-public class Worker(IImportQueueProcessor processor, TimeProvider time, ILogger<Worker> logger) : BackgroundService
+public class Worker(IImportQueueProcessor processor, IMonthlyReportScheduler reports, TimeProvider time, ILogger<Worker> logger) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -17,6 +17,12 @@ public class Worker(IImportQueueProcessor processor, TimeProvider time, ILogger<
                                                error is OperationCanceledException && !stoppingToken.IsCancellationRequested)
                 {
                     logger.LogWarning(error, "The import API is unavailable; retrying on the next poll.");
+                }
+                try { await reports.RunOnceAsync(stoppingToken); }
+                catch (Exception error) when (error is HttpRequestException or JsonException or InvalidOperationException ||
+                                               error is OperationCanceledException && !stoppingToken.IsCancellationRequested)
+                {
+                    logger.LogWarning(error, "Monthly reports could not be created; retrying on the next poll.");
                 }
             } while (await timer.WaitForNextTickAsync(stoppingToken));
         }

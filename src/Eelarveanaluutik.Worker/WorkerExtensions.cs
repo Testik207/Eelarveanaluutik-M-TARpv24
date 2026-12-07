@@ -16,7 +16,10 @@ public static class WorkerExtensions
             client.BaseAddress = new Uri(options.BaseUrl.TrimEnd('/') + "/");
             client.Timeout = TimeSpan.FromSeconds(30);
         });
-        services.AddSingleton<IImportApiClient, ImportApiClient>();
+        services.AddSingleton<ImportApiClient>();
+        services.AddSingleton<IImportApiClient>(provider => provider.GetRequiredService<ImportApiClient>());
+        services.AddSingleton<IMonthlyReportApiClient>(provider => provider.GetRequiredService<ImportApiClient>());
+        services.AddSingleton<IMonthlyReportScheduler, MonthlyReportScheduler>();
         services.AddSingleton<IImportQueueProcessor, ImportQueueProcessor>();
         services.AddHostedService<Worker>();
         return services;
