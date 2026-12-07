@@ -7,6 +7,9 @@ using Eelarveanaluutik.Contracts;
 using Eelarveanaluutik.Worker;
 using Microsoft.EntityFrameworkCore;
 using Moq;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Eelarveanaluutik.Tests;
 
@@ -89,6 +92,46 @@ public class ReportApiTests(PostgreSqlFixture fixture) : IClassFixture<PostgreSq
             Assert.Equal(HttpStatusCode.BadRequest, (await owner.PostAsJsonAsync("/api/reports/monthly", new { month })).StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, (await owner.GetAsync("/api/reports/monthly/bad")).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await owner.GetAsync("/api/reports/monthly/2024-01")).StatusCode);
+    }
+
+    [PostgreSqlFact]
+    public async Task HostedWorkerRequestsPreviousMonthReportThroughTheRealApiOnTheFirstDay()
+    {
+        await using var factory = new ApiFactory(fixture.ConnectionString);
+        using var owner = await CrudTestHelper.CreateClientAsync(factory);
+        var user = (await owner.GetFromJsonAsync<UserDto>("/api/auth/me"))!;
+        var email = Guid.NewGuid().ToString("N") + "@example.com";
+        const string password = "worker-test-password";
+        await using (var scope = factory.Services.CreateAsyncScope())
+            await scope.ServiceProvider.GetRequiredService<IAuthService>().CreateAccountAsync(
+                new RegisterRequest { Email = email, Password = password, DisplayName = "Worker" }, UserRole.Service);
+        var now = DateTimeOffset.UtcNow;
+        var firstDay = new DateTimeOffset(now.Year, now.Month, 1, 0, 0, 0, TimeSpan.Zero);
+        var month = new DateOnly(now.Year, now.Month, 1).AddMonths(-1);
+        var builder = Host.CreateApplicationBuilder();
+        builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["ImportApi:BaseUrl"] = "http://localhost/", ["ImportApi:Email"] = email, ["ImportApi:Password"] = password
+        });
+        builder.Services.AddImportWorker(builder.Configuration);
+        builder.Services.AddSingleton<TimeProvider>(new WorkerReportClock(firstDay));
+        builder.Services.AddHttpClient(ImportApiClient.ClientName).ConfigurePrimaryHttpMessageHandler(() => factory.Server.CreateHandler());
+        using var host = builder.Build();
+        await host.StartAsync();
+        try
+        {
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+            await using var context = fixture.CreateContext();
+            while (!await context.MonthlyReports.AnyAsync(x => x.UserId == user.Id && x.Month == month, timeout.Token))
+                await Task.Delay(25, timeout.Token);
+            Assert.Equal(1, await context.MonthlyReports.CountAsync(x => x.UserId == user.Id && x.Month == month));
+        }
+        finally { await host.StopAsync(); }
+    }
+
+    private sealed class WorkerReportClock(DateTimeOffset now) : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow() => now;
     }
 
     private async Task AddAsync(HttpClient client, Guid category, DateOnly date, decimal amount, TransactionType type)

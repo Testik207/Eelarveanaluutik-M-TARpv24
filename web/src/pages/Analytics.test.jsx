@@ -10,6 +10,7 @@ vi.mock('recharts', async importOriginal => {
   const { cloneElement } = await import('react')
   return { ...original, ResponsiveContainer: ({ children }) => cloneElement(children, { width: 500, height: 280 }) }
 })
+vi.mock('../components/ExpenseForecast.jsx', () => ({ default: () => null }))
 const data = {
   month: today().slice(0, 7), totalExpenses: 35.25,
   categories: [{ categoryId: 'food', categoryName: 'Toit', expenses: 30.25 }, { categoryId: 'travel', categoryName: 'Transport', expenses: 5 }],

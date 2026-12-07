@@ -21,6 +21,7 @@ public class RequestDocumentationFilter : IOperationFilter
             "api/auth/login" => """{"email":"user@example.com","password":"ExamplePassword1!"}""",
             "api/admin/accounts" => """{"email":"worker@example.com","displayName":"Worker","password":"ExamplePassword1!","role":"Service"}""",
             "api/category-rules/match" => """{"description":"Rimi Tallinn"}""",
+            "api/reports/monthly" => """{"month":"2026-11"}""",
             var path when path?.StartsWith("api/category-rules", StringComparison.Ordinal) == true => """{"keyword":"Rimi","categoryId":"20000000-0000-0000-0000-000000000002","priority":10}""",
             var path when path?.StartsWith("api/budgets", StringComparison.Ordinal) == true => """{"amount":500.00}""",
             var path when path?.StartsWith("api/categories", StringComparison.Ordinal) == true => """{"name":"Food"}""",
