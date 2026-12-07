@@ -9,7 +9,7 @@ export default function Shell() {
       <button className="secondary" onClick={logout}>Logi välja</button></header>
     <nav className="navigation" aria-label="Põhimenüü">
       <NavLink to="/" end>Ülevaade</NavLink><NavLink to="/transactions">Tehingud</NavLink>
-      <NavLink to="/categories">Kategooriad</NavLink><NavLink to="/rules">Reeglid</NavLink><NavLink to="/imports">CSV import</NavLink><NavLink to="/account">Konto</NavLink>
+      <NavLink to="/categories">Kategooriad</NavLink><NavLink to="/rules">Reeglid</NavLink><NavLink to="/imports">CSV import</NavLink><NavLink to="/reports">Aruanded</NavLink><NavLink to="/account">Konto</NavLink>
     </nav>
     <main className="workspace-content"><Outlet /></main>
   </div>
