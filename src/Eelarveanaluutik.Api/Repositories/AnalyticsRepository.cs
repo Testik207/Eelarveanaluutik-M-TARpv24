@@ -8,6 +8,10 @@ namespace Eelarveanaluutik.Api.Repositories;
 
 public class AnalyticsRepository(BudgetDbContext context) : IAnalyticsRepository
 {
+    public Task<DateOnly?> GetFirstTransactionDateAsync(Guid userId, DateOnly before, CancellationToken cancellationToken = default) =>
+        context.Transactions.AsNoTracking().Where(x => x.UserId == userId && x.Date < before)
+            .Select(x => (DateOnly?)x.Date).MinAsync(cancellationToken);
+
     public async Task<IReadOnlyList<CategorySpendingDto>> GetCategoriesAsync(Guid userId, DateOnly month, CancellationToken cancellationToken = default)
     {
         var lastDay = CalendarMonth.LastDay(month);

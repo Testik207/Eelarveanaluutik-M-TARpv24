@@ -2,6 +2,7 @@ import { useState } from 'react'
 import useResource from '../hooks/useResource.js'
 import { ResourceState } from '../components/Feedback.jsx'
 import SpendingCharts from '../components/SpendingCharts.jsx'
+import ExpenseForecast from '../components/ExpenseForecast.jsx'
 import { today } from '../format.js'
 import { validMonth } from '../months.js'
 
@@ -15,5 +16,6 @@ export default function Analytics() {
     </div>
     <ResourceState resource={resource} />
     {resource.status === 'ready' && <SpendingCharts data={resource.data} />}
+    <ExpenseForecast />
   </>
 }

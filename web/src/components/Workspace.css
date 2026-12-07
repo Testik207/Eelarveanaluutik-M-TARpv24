@@ -71,3 +71,6 @@ caption { text-align: left; font-weight: 600; padding: 18px 12px; }
 .chart-scroll { max-height: 460px; overflow-y: auto; }
 .chart-data summary { cursor: pointer; color: #216c61; font-weight: 600; }
 @media (max-width: 900px) { .analytics-grid { grid-template-columns: 1fr; } }
+
+.forecast-amount { color: #185348; font-size: clamp(2rem, 5vw, 3rem); font-weight: 750; margin: 20px 0; }
+.forecast-panel button { margin-top: 20px; }
