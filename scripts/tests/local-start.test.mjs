@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { createHash } from 'node:crypto'
 import { createServer } from 'node:net'
-import { localSettings, acquireLock, freePort, processes } from '../local-tools.mjs'
+import { localSettings, acquireLock, freePort, processes, postgresOptions } from '../local-tools.mjs'
 import { sdkArchive, download } from '../local-sdk.mjs'
 
 async function temporary(t) {
@@ -73,4 +73,9 @@ test('download verifies bytes and removes an archive with a bad checksum', async
   assert.deepEqual(await readFile(path), content)
   await assert.rejects(() => download(url, path, '0'.repeat(128)), /checksum/)
   await assert.rejects(() => stat(path), /ENOENT/)
+})
+
+test('Windows PostgreSQL options never pass a quoted Unix socket directory', () => {
+  assert.deepEqual(postgresOptions(54329, 'win32').split(' '), ['-h', '127.0.0.1', '-p', '54329'])
+  assert.equal(postgresOptions(54329, 'linux'), "-h 127.0.0.1 -p 54329 -c unix_socket_directories=''")
 })
