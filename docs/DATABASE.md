@@ -1,5 +1,9 @@
 # Database setup
 
+`npm start` prepares a private local PostgreSQL instance automatically. Its data
+and generated settings are stored in `.local`, which is ignored by Git.
+The commands below are only for connecting the API to a manually installed server.
+
 Use PostgreSQL 17 on `localhost:5432`. Install it from
 [postgresql.org](https://www.postgresql.org/download/windows/) and start the PostgreSQL service.
 Only the API connects to the database.

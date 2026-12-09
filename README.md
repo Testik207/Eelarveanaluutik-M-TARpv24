@@ -11,47 +11,42 @@ setting monthly budgets and analysing spending.
 
 ## Run
 
-Requires .NET 10 SDK, Node.js 24 and PostgreSQL 17. Run these commands from the repository root.
-
-Set up the [local database](docs/DATABASE.md) and configure the signing key using
-[authentication setup](docs/AUTHENTICATION.md).
-
-API:
+Requires Node.js 22.12 or Node.js 24 or newer. From the repository root on Windows:
 
 ```powershell
-dotnet restore Eelarveanaluutik.sln
-dotnet run --project src/Eelarveanaluutik.Api --launch-profile http
+npm.cmd start
 ```
 
-React, in a second terminal:
+On Linux x64, use `npm start`. The launcher installs dependencies, downloads a
+local .NET 10 SDK if needed, prepares PostgreSQL and tables, generates the JWT
+key and Worker account, then starts the API, React and the separate Worker.
+No system PostgreSQL installation, SQL Shell, Docker or administrator terminal
+is needed. The first start needs internet access and may take a few minutes.
 
-```powershell
-cd web
-npm.cmd ci
-npm.cmd run dev
-```
+The website opens automatically. Its address and the Swagger URL are also
+printed in the terminal. Keep that terminal open; **Ctrl+C** stops all services.
+Busy ports are skipped automatically. Create an account on the website.
 
-Open http://127.0.0.1:5173. The API status endpoint is http://localhost:5151/api/health.
-Create an account or log in on the website. The session survives a page refresh and ends on logout or token expiry.
-The website includes a monthly budget overview, transaction forms with filters and pagination, and category management.
-The rules page lets you manage keyword rules and try them against a transaction description.
-The CSV import page accepts uploads and shows processing progress and row errors. See [CSV imports](docs/IMPORTS.md) for the file format and processing endpoints.
-Swagger is available at http://localhost:5151/swagger in Development.
-Use **Authorize** to enter an access token. [requests.http](requests.http) contains API examples.
-Category and transaction CRUD use the signed-in user's records. Amounts are positive EUR values with at most two decimal places; types are `Income` or `Expense`.
-`GET /api/transactions` accepts `from`, `to`, `category`, `search`, `sortBy` (`date`, `amount`, `description`), `sortDirection` (`asc`, `desc`), `page` and `pageSize` (1-100). It returns `items`, `totalCount`, `page`, `pageSize` and `totalPages`.
-`PUT /api/budgets/{month}` sets the expense limit for a month in `yyyy-MM` format. `GET /api/budgets/{month}/summary` returns income, expenses, balance, remaining budget and an overspending flag. Budget values are `null` until a limit is set.
-`/api/category-rules` provides CRUD for the current user's keyword rules. `POST /api/category-rules/match` finds a category for a description or returns `204` if no rule matches. Matching is case-insensitive; higher priority wins, then longer keyword, then rule ID. Priorities range from 0 to 1000.
+Data and generated credentials stay in the ignored `.local` folder. Repeated
+starts preserve them. Each checkout has its own database; GitHub does not sync
+its contents. The launcher uses a separate database from any manually configured
+PostgreSQL installation and does not change that installation.
 
-Worker, in a separate terminal:
+The application includes transactions, categories, keyword rules, monthly
+budgets, CSV imports with live progress, saved reports, spending charts and a
+next-month expense forecast.
 
-```powershell
-dotnet run --project src/Eelarveanaluutik.Worker
-```
+## Manual setup
 
-## Database
+The single-command launcher is for local development on Windows x64 and Linux
+x64. Individual services can also be started using an existing PostgreSQL server:
 
-See [database setup](docs/DATABASE.md) for connection and migration commands.
+- [Database configuration](docs/DATABASE.md)
+- [Authentication and Worker configuration](docs/AUTHENTICATION.md)
+- [CSV format and API](docs/IMPORTS.md)
+
+[requests.http](requests.http) contains API request examples. Swagger provides
+endpoint descriptions and the **Authorize** button for JWT access tokens.
 
 ## Tests
 
@@ -74,4 +69,10 @@ Use a separate test database with permission to create schemas.
 $env:TEST_POSTGRES_CONNECTION = "YOUR_POSTGRESQL_CONNECTION_STRING"
 dotnet test Eelarveanaluutik.sln
 Remove-Item Env:TEST_POSTGRES_CONNECTION
+```
+
+Launcher checks, from the repository root:
+
+```powershell
+npm.cmd run test:launcher
 ```

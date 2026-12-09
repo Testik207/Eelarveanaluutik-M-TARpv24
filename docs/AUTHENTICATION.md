@@ -1,5 +1,11 @@
 # Authentication
 
+With `npm start`, the JWT key and Service account are generated automatically,
+saved in `.local/settings.json` and reused on later starts. The Worker runs as a
+separate process and calls the API. No admin account is needed for this local setup.
+
+The instructions below are for starting services separately.
+
 Configure a private JWT signing key before starting the API:
 
 ```powershell
@@ -44,3 +50,17 @@ dotnet user-secrets remove "AdminAccount:Password" --project src/Eelarveanaluuti
 This creates an account once and does not reset existing accounts. Log in as the
 admin to create a Worker account through `POST /api/admin/accounts` with the
 same fields and `"role": "Service"`.
+
+## Worker configuration
+
+After creating a Service account through the admin endpoint, configure its
+credentials for the separate Worker:
+
+```powershell
+dotnet user-secrets set "ImportApi:Email" "YOUR_SERVICE_EMAIL" --project src/Eelarveanaluutik.Worker
+dotnet user-secrets set "ImportApi:Password" "YOUR_SERVICE_PASSWORD" --project src/Eelarveanaluutik.Worker
+dotnet run --project src/Eelarveanaluutik.Worker
+```
+
+The equivalent environment variables are `ImportApi__Email` and
+`ImportApi__Password`. `ImportApi__BaseUrl` defaults to `http://localhost:5151/`.
