@@ -4,8 +4,8 @@ export function previousMonth(value) {
   date.setUTCMonth(date.getUTCMonth() - 1)
   return date.toISOString().slice(0, 7)
 }
-export function monthLabel(value, short = false) {
-  return new Intl.DateTimeFormat('et-EE', { month: short ? 'short' : 'long', year: short ? '2-digit' : 'numeric', timeZone: 'UTC' })
+export function monthLabel(value, short = false, locale = 'et-EE') {
+  return new Intl.DateTimeFormat(locale, { month: short ? 'short' : 'long', year: short ? '2-digit' : 'numeric', timeZone: 'UTC' })
     .format(new Date(`${value}-01T12:00:00Z`))
 }
 
