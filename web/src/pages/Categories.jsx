@@ -1,9 +1,11 @@
+import { useI18n } from '../i18n/LanguageContext.js'
 import { useState } from 'react'
 import useResource from '../hooks/useResource.js'
 import useMutation from '../hooks/useMutation.js'
 import { ConfirmDelete, ErrorMessage, ResourceState } from '../components/Feedback.jsx'
 
 export default function Categories() {
+  const { t } = useI18n()
   const resource = useResource('/categories')
   const mutation = useMutation()
   const [editing, setEditing] = useState(null)
@@ -41,30 +43,30 @@ export default function Categories() {
     }
   }
   return <>
-    <div className="page-heading"><div><p className="eyebrow">Seaded</p><h1>Kategooriad</h1>
-      <p>Jaga oma tulud ja kulud sobivatesse kategooriatesse.</p></div></div>
-    {message && <p className="success" role="status">{message}</p>}
+    <div className="page-heading"><div><p className="eyebrow">{t('Seaded')}</p><h1>{t('Kategooriad')}</h1>
+      <p>{t('Jaga oma tulud ja kulud sobivatesse kategooriatesse.')}</p></div></div>
+    {message && <p className="success" role="status">{t(message)}</p>}
     <ErrorMessage error={mutation.error} />
-    <div className="split"><section className="panel" aria-label="Kategooriate loend">
-      <h2>Minu kategooriad</h2><ResourceState resource={resource} />
-      {resource.status === 'ready' && (resource.data.length === 0 ? <p className="empty">Kategooriaid veel pole. Lisa esimene kategooria.</p> :
+    <div className="split"><section className="panel" aria-label={t('Kategooriate loend')}>
+      <h2>{t('Minu kategooriad')}</h2><ResourceState resource={resource} />
+      {resource.status === 'ready' && (resource.data.length === 0 ? <p className="empty">{t('Kategooriaid veel pole. Lisa esimene kategooria.')}</p> :
         <ul className="item-list">{resource.data.map(category => <li key={category.id}>
           <div className="item-row"><strong>{category.name}</strong><div className="actions">
-            <button className="secondary" disabled={mutation.busy} aria-label={`Muuda ${category.name}`} onClick={() => edit(category)}>Muuda</button>
-            <button className="secondary" disabled={mutation.busy} aria-label={`Kustuta ${category.name}`} onClick={() => { setDeleting(category); mutation.clearError() }}>Kustuta</button>
+            <button className="secondary" disabled={mutation.busy} aria-label={t('Muuda {name}', { name: category.name })} onClick={() => edit(category)}>{t('Muuda')}</button>
+            <button className="secondary" disabled={mutation.busy} aria-label={t('Kustuta {name}', { name: category.name })} onClick={() => { setDeleting(category); mutation.clearError() }}>{t('Kustuta')}</button>
           </div></div>
           {deleting?.id === category.id && <ConfirmDelete name={category.name} busy={mutation.busy} onConfirm={remove} onCancel={() => setDeleting(null)} />}
         </li>)}</ul>)}
-    </section><section className="panel"><h2>{editing ? 'Muuda kategooriat' : 'Lisa kategooria'}</h2>
+    </section><section className="panel"><h2>{editing ? t('Muuda kategooriat') : t('Lisa kategooria')}</h2>
       <form noValidate onSubmit={save}><fieldset disabled={mutation.busy}>
-        <div className="field"><label htmlFor="category-name">Nimi</label>
+        <div className="field"><label htmlFor="category-name">{t('Nimi')}</label>
           <input id="category-name" value={name} onChange={event => { setName(event.target.value); setInvalid('') }}
             maxLength={80} aria-invalid={Boolean(invalid)} aria-describedby={invalid ? 'category-error' : undefined} />
-          {invalid && <p id="category-error" className="field-error" role="alert">{invalid}</p>}</div>
-        <div className="actions"><button type="submit">{mutation.busy ? 'Salvestan...' : 'Salvesta kategooria'}</button>
-          {editing && <button className="secondary" type="button" onClick={() => edit(null)}>Loobu</button>}</div>
+          {invalid && <p id="category-error" className="field-error" role="alert">{t(invalid)}</p>}</div>
+        <div className="actions"><button type="submit">{mutation.busy ? t('Salvestan...') : t('Salvesta kategooria')}</button>
+          {editing && <button className="secondary" type="button" onClick={() => edit(null)}>{t('Loobu')}</button>}</div>
       </fieldset></form>
-      <p className="intro">Kasutusel oleva kategooria kustutamiseks muuda esmalt sellega seotud tehinguid ja reegleid.</p>
+      <p className="intro">{t('Kasutusel oleva kategooria kustutamiseks muuda esmalt sellega seotud tehinguid ja reegleid.')}</p>
     </section></div>
   </>
 }

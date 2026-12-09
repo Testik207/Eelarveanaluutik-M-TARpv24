@@ -36,6 +36,10 @@ The application includes transactions, categories, keyword rules, monthly
 budgets, CSV imports with live progress, saved reports, spending charts and a
 next-month expense forecast.
 
+The language selector switches the interface between Estonian, Russian and
+English. The browser remembers the choice. Dates and euro amounts follow the
+selected language; category names and transaction descriptions stay as entered.
+
 ## Manual setup
 
 The single-command launcher is for local development on Windows x64 and Linux
