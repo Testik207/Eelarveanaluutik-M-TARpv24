@@ -1,9 +1,9 @@
-import { mkdir, writeFile, unlink, rm } from 'node:fs/promises'
+import { mkdir, readFile, writeFile, unlink, rm } from 'node:fs/promises'
 import { join, dirname, delimiter } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { spawn } from 'node:child_process'
 import http from 'node:http'
-import { exists, acquireLock, localSettings, freePort, processes, dependencies, probe } from './local-tools.mjs'
+import { exists, acquireLock, localSettings, freePort, processes, dependencies, probe, postgresOptions } from './local-tools.mjs'
 import { dotnetSdk } from './local-sdk.mjs'
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
@@ -97,7 +97,13 @@ async function main() {
   postgresStarted = true
   if (await probe(binaries.pg_ctl, ['status', '-D', database]))
     await runner.run('postgres-stop', binaries.pg_ctl, ['stop', '-D', database, '-m', 'fast', '-w', '-t', '20'])
-  await runner.run('postgres-start', binaries.pg_ctl, ['start', '-D', database, '-l', join(logs, 'postgres.log'), '-w', '-t', '30', '-o', `-h 127.0.0.1 -p ${databasePort} -c unix_socket_directories=''`])
+  try {
+    await runner.run('postgres-start', binaries.pg_ctl, ['start', '-D', database, '-l', join(logs, 'postgres.log'), '-w', '-t', '30', '-o', postgresOptions(databasePort)])
+  } catch (error) {
+    const details = await readFile(join(logs, 'postgres.log'), 'utf8').catch(() => '')
+    const tail = details.trim().split(/\r?\n/).slice(-15).join('\n')
+    throw new Error(`${error.message}${tail ? '\nPostgreSQL server log:\n' + tail : ''}`)
+  }
   cancelled()
   const { Client } = await import('pg')
   const client = new Client({ host: '127.0.0.1', port: databasePort, database: 'postgres', user: 'eelarve_local', password: settings.databasePassword, connectionTimeoutMillis: 5000 })

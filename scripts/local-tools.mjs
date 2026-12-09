@@ -23,6 +23,11 @@ export async function localSettings(directory) {
   return settings
 }
 
+export function postgresOptions(port, platform = process.platform) {
+  // Windows already disables Unix sockets; single quotes are literal there.
+  return `-h 127.0.0.1 -p ${port}${platform === 'win32' ? '' : " -c unix_socket_directories=''"}`
+}
+
 export async function freePort(preferred) {
   for (let port = preferred; port < preferred + 30; port++) {
     const available = await new Promise((resolve, reject) => {
