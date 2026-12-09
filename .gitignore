@@ -31,3 +31,7 @@ Thumbs.db
 **/node_modules/
 **/dist/
 **/.vite/
+
+# Local launcher database, credentials, SDK and logs
+.local/
+startup-smoke.log
