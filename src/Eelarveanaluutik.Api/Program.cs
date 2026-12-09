@@ -26,6 +26,7 @@ builder.Services.AddControllers().ConfigureApiBehaviorOptions(options =>
 });
 builder.Services.AddPersistence(builder.Configuration, builder.Environment);
 builder.Services.AddApplicationServices();
+builder.Services.AddScoped<LocalSetupService>();
 builder.Services.AddAppAuthentication(builder.Configuration);
 builder.Services.AddSignalR();
 builder.Services.AddScoped<IImportNotifier, ImportNotifier>();
@@ -41,6 +42,14 @@ builder.Services.AddCors(options => options.AddPolicy("React", policy => policy
     .AllowAnyHeader().AllowAnyMethod()));
 
 var app = builder.Build();
+
+if (args.Contains("--prepare-local"))
+{
+    using var scope = app.Services.CreateScope();
+    await scope.ServiceProvider.GetRequiredService<LocalSetupService>().PrepareAsync();
+    Console.WriteLine("Local database and Worker account ready.");
+    return;
+}
 
 if (args.Contains("--check-database"))
 {
