@@ -13,8 +13,8 @@ export default defineConfig({
     port: 5173,
     strictPort: true,
     proxy: {
-      '/api': 'http://localhost:5151',
-      '/ws': { target: 'http://localhost:5151', ws: true },
+      '/api': process.env.API_PROXY_TARGET || 'http://localhost:5151',
+      '/ws': { target: process.env.API_PROXY_TARGET || 'http://localhost:5151', ws: true },
     },
   },
 })
