@@ -96,14 +96,14 @@ describe('account forms', () => {
 
   it('displays API field validation and allows correcting it', async () => {
     const user = userEvent.setup()
-    fetchMock.mockResolvedValue(response({ errors: { Email: ['Invalid email.'] } }, 400))
+    fetchMock.mockResolvedValue(response({ errors: { Email: ['The Email field is not a valid e-mail address.'] } }, 400))
     show('/login')
     await fillLogin(user)
     await user.click(screen.getByRole('button', { name: 'Logi sisse' }))
-    expect(await screen.findByText('Invalid email.')).toBeVisible()
+    expect(await screen.findByText('Sisesta korrektne e-posti aadress.')).toBeVisible()
     expect(screen.getByLabelText('E-post')).toHaveAttribute('aria-invalid', 'true')
     await user.type(screen.getByLabelText('E-post'), 'x')
-    expect(screen.queryByText('Invalid email.')).not.toBeInTheDocument()
+    expect(screen.queryByText('Sisesta korrektne e-posti aadress.')).not.toBeInTheDocument()
   })
 
   it('handles a network failure and prevents duplicate submits while waiting', async () => {

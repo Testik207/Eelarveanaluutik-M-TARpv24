@@ -1,3 +1,4 @@
+import { useI18n } from '../i18n/LanguageContext.js'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import useMutation from '../hooks/useMutation.js'
@@ -5,6 +6,7 @@ import { ErrorMessage } from '../components/Feedback.jsx'
 import { parseAmount, today, validDate } from '../format.js'
 
 export default function TransactionForm({ transaction, categories, onSaved, onCancel }) {
+  const { t } = useI18n()
   const [values, setValues] = useState(() => transaction ? { ...transaction, amount: String(transaction.amount) } : {
     categoryId: '', amount: '', type: 'Expense', date: today(), description: '',
   })
@@ -26,21 +28,21 @@ export default function TransactionForm({ transaction, categories, onSaved, onCa
     if (result.ok) onSaved()
   }
   return <section className="panel" aria-labelledby="transaction-form-title">
-    <h2 id="transaction-form-title">{transaction ? 'Muuda tehingut' : 'Lisa tehing'}</h2>
-    {categories.length === 0 && <p className="notice">Lisa kõigepealt <Link to="/categories">kategooria</Link>.</p>}
+    <h2 id="transaction-form-title">{transaction ? t('Muuda tehingut') : t('Lisa tehing')}</h2>
+    {categories.length === 0 && <p className="notice">{t('Lisa kõigepealt ')}<Link to="/categories">{t('kategooria')}</Link>.</p>}
     <form noValidate onSubmit={save}><fieldset disabled={mutation.busy || categories.length === 0}>
       <div className="form-grid">
-        <div className="field"><label htmlFor="transaction-type">Liik</label><select id="transaction-type" name="type" value={values.type} onChange={change}>
-          <option value="Expense">Kulu</option><option value="Income">Tulu</option></select></div>
-        <div className="field"><label htmlFor="transaction-amount">Summa (EUR)</label><input id="transaction-amount" name="amount" inputMode="decimal" value={values.amount} onChange={change} /></div>
-        <div className="field"><label htmlFor="transaction-date">Kuupäev</label><input id="transaction-date" name="date" type="date" value={values.date} onChange={change} /></div>
-        <div className="field"><label htmlFor="transaction-category">Kategooria</label><select id="transaction-category" name="categoryId" value={values.categoryId} onChange={change}>
-          <option value="">Vali kategooria</option>{categories.map(category => <option key={category.id} value={category.id}>{category.name}</option>)}</select></div>
-        <div className="field wide"><label htmlFor="transaction-description">Kirjeldus</label><textarea id="transaction-description" name="description" value={values.description} maxLength={500} onChange={change} /></div>
+        <div className="field"><label htmlFor="transaction-type">{t('Liik')}</label><select id="transaction-type" name="type" value={values.type} onChange={change}>
+          <option value="Expense">{t('Kulu')}</option><option value="Income">{t('Tulu')}</option></select></div>
+        <div className="field"><label htmlFor="transaction-amount">{t('Summa (EUR)')}</label><input id="transaction-amount" name="amount" inputMode="decimal" value={values.amount} onChange={change} /></div>
+        <div className="field"><label htmlFor="transaction-date">{t('Kuupäev')}</label><input id="transaction-date" name="date" type="date" value={values.date} onChange={change} /></div>
+        <div className="field"><label htmlFor="transaction-category">{t('Kategooria')}</label><select id="transaction-category" name="categoryId" value={values.categoryId} onChange={change}>
+          <option value="">{t('Vali kategooria')}</option>{categories.map(category => <option key={category.id} value={category.id}>{category.name}</option>)}</select></div>
+        <div className="field wide"><label htmlFor="transaction-description">{t('Kirjeldus')}</label><textarea id="transaction-description" name="description" value={values.description} maxLength={500} onChange={change} /></div>
       </div>
-      {invalid && <p className="error" role="alert">{invalid}</p>}<ErrorMessage error={mutation.error} />
-      <div className="actions"><button type="submit">{mutation.busy ? 'Salvestan...' : 'Salvesta tehing'}</button>
-        {transaction && <button className="secondary" type="button" onClick={onCancel}>Loobu</button>}</div>
+      {invalid && <p className="error" role="alert">{t(invalid)}</p>}<ErrorMessage error={mutation.error} />
+      <div className="actions"><button type="submit">{mutation.busy ? t('Salvestan...') : t('Salvesta tehing')}</button>
+        {transaction && <button className="secondary" type="button" onClick={onCancel}>{t('Loobu')}</button>}</div>
     </fieldset></form>
   </section>
 }

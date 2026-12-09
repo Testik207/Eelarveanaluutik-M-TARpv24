@@ -1,13 +1,15 @@
+import { useI18n } from '../i18n/LanguageContext.js'
 import { useState } from 'react'
 import useResource from '../hooks/useResource.js'
 import useMutation from '../hooks/useMutation.js'
 import { ConfirmDelete, ErrorMessage, ResourceState } from '../components/Feedback.jsx'
-import { formatMoney, validDate } from '../format.js'
+import { validDate } from '../format.js'
 import TransactionForm from './TransactionForm.jsx'
 
 const defaults = { from: '', to: '', category: '', search: '', sortBy: 'date', sortDirection: 'desc', pageSize: '10', page: 1 }
 
 export default function Transactions() {
+  const { t, formatMoney, formatDate } = useI18n()
   const categories = useResource('/categories')
   const [query, setQuery] = useState(defaults)
   const [draft, setDraft] = useState(defaults)
@@ -47,48 +49,48 @@ export default function Transactions() {
     }
   }
   return <>
-    <div className="page-heading"><div><p className="eyebrow">Tulud ja kulud</p><h1>Tehingud</h1><p>Lisa tehinguid ja leia vajalikud kirjed.</p></div></div>
-    {message && <p className="success" role="status">{message}</p>}
+    <div className="page-heading"><div><p className="eyebrow">{t('Tulud ja kulud')}</p><h1>{t('Tehingud')}</h1><p>{t('Lisa tehinguid ja leia vajalikud kirjed.')}</p></div></div>
+    {message && <p className="success" role="status">{t(message)}</p>}
     <ResourceState resource={categories} />
     {categories.status === 'ready' && <>
       <TransactionForm key={formVersion} transaction={editing} categories={categories.data} onCancel={() => edit(null)} onSaved={() => {
         edit(null); setMessage('Tehing salvestatud.'); resource.reload()
       }} />
-      <section className="panel" aria-labelledby="filter-title"><h2 id="filter-title">Filtrid ja sortimine</h2>
+      <section className="panel" aria-labelledby="filter-title"><h2 id="filter-title">{t('Filtrid ja sortimine')}</h2>
         <form noValidate onSubmit={apply}><div className="form-grid">
-          <div className="field"><label htmlFor="filter-from">Alates</label><input id="filter-from" name="from" type="date" value={draft.from} onChange={change} /></div>
-          <div className="field"><label htmlFor="filter-to">Kuni</label><input id="filter-to" name="to" type="date" value={draft.to} onChange={change} /></div>
-          <div className="field"><label htmlFor="filter-category">Kategooria filter</label><select id="filter-category" name="category" value={draft.category} onChange={change}>
-            <option value="">Kõik kategooriad</option>{categories.data.map(category => <option key={category.id} value={category.id}>{category.name}</option>)}</select></div>
-          <div className="field"><label htmlFor="filter-search">Otsi kirjeldusest</label><input id="filter-search" name="search" value={draft.search} maxLength={200} onChange={change} /></div>
-          <div className="field"><label htmlFor="filter-sort">Sordi</label><select id="filter-sort" name="sortBy" value={draft.sortBy} onChange={change}>
-            <option value="date">Kuupäev</option><option value="amount">Summa</option><option value="description">Kirjeldus</option></select></div>
-          <div className="field"><label htmlFor="filter-direction">Järjestus</label><select id="filter-direction" name="sortDirection" value={draft.sortDirection} onChange={change}>
-            <option value="desc">Kahanev</option><option value="asc">Kasvav</option></select></div>
-          <div className="field"><label htmlFor="filter-page-size">Kirjeid lehel</label><select id="filter-page-size" name="pageSize" value={draft.pageSize} onChange={change}>
+          <div className="field"><label htmlFor="filter-from">{t('Alates')}</label><input id="filter-from" name="from" type="date" value={draft.from} onChange={change} /></div>
+          <div className="field"><label htmlFor="filter-to">{t('Kuni')}</label><input id="filter-to" name="to" type="date" value={draft.to} onChange={change} /></div>
+          <div className="field"><label htmlFor="filter-category">{t('Kategooria filter')}</label><select id="filter-category" name="category" value={draft.category} onChange={change}>
+            <option value="">{t('Kõik kategooriad')}</option>{categories.data.map(category => <option key={category.id} value={category.id}>{category.name}</option>)}</select></div>
+          <div className="field"><label htmlFor="filter-search">{t('Otsi kirjeldusest')}</label><input id="filter-search" name="search" value={draft.search} maxLength={200} onChange={change} /></div>
+          <div className="field"><label htmlFor="filter-sort">{t('Sordi')}</label><select id="filter-sort" name="sortBy" value={draft.sortBy} onChange={change}>
+            <option value="date">{t('Kuupäev')}</option><option value="amount">{t('Summa')}</option><option value="description">{t('Kirjeldus')}</option></select></div>
+          <div className="field"><label htmlFor="filter-direction">{t('Järjestus')}</label><select id="filter-direction" name="sortDirection" value={draft.sortDirection} onChange={change}>
+            <option value="desc">{t('Kahanev')}</option><option value="asc">{t('Kasvav')}</option></select></div>
+          <div className="field"><label htmlFor="filter-page-size">{t('Kirjeid lehel')}</label><select id="filter-page-size" name="pageSize" value={draft.pageSize} onChange={change}>
             <option value="10">10</option><option value="20">20</option><option value="50">50</option></select></div>
-        </div>{invalid && <p className="error" role="alert">{invalid}</p>}
-          <div className="actions"><button type="submit">Rakenda filtrid</button><button className="secondary" type="button" onClick={() => {
+        </div>{invalid && <p className="error" role="alert">{t(invalid)}</p>}
+          <div className="actions"><button type="submit">{t('Rakenda filtrid')}</button><button className="secondary" type="button" onClick={() => {
             setDraft(defaults); setQuery(defaults); setInvalid(''); setDeleting(null)
-          }}>Tühjenda filtrid</button></div>
+          }}>{t('Tühjenda filtrid')}</button></div>
         </form>
       </section>
     </>}
-    <section className="panel" aria-label="Tehingute loend"><h2>Minu tehingud</h2><ErrorMessage error={mutation.error} />
+    <section className="panel" aria-label={t('Tehingute loend')}><h2>{t('Minu tehingud')}</h2><ErrorMessage error={mutation.error} />
       {deleting && <ConfirmDelete name={deleting.description} busy={mutation.busy} onConfirm={remove} onCancel={() => setDeleting(null)} />}
       <ResourceState resource={resource} />
       {resource.status === 'ready' && <>
-        {result.items.length === 0 ? <p className="empty">Tehinguid ei leitud. Lisa tehing või muuda filtreid.</p> :
-          <div className="table-scroll"><table><thead><tr><th>Kuupäev</th><th>Kirjeldus</th><th>Kategooria</th><th>Liik</th><th>Summa</th><th>Tegevused</th></tr></thead>
-            <tbody>{result.items.map(transaction => <tr key={transaction.id}><td>{transaction.date.split('-').reverse().join('.')}</td>
-              <td className="description">{transaction.description}</td><td>{transaction.categoryName}</td><td>{transaction.type === 'Income' ? 'Tulu' : 'Kulu'}</td>
+        {result.items.length === 0 ? <p className="empty">{t('Tehinguid ei leitud. Lisa tehing või muuda filtreid.')}</p> :
+          <div className="table-scroll"><table><thead><tr><th>{t('Kuupäev')}</th><th>{t('Kirjeldus')}</th><th>{t('Kategooria')}</th><th>{t('Liik')}</th><th>{t('Summa')}</th><th>{t('Tegevused')}</th></tr></thead>
+            <tbody>{result.items.map(transaction => <tr key={transaction.id}><td>{formatDate(transaction.date)}</td>
+              <td className="description">{transaction.description}</td><td>{transaction.categoryName}</td><td>{transaction.type === 'Income' ? t('Tulu') : t('Kulu')}</td>
               <td className={`amount ${transaction.type === 'Income' ? 'income' : 'expense'}`}>{transaction.type === 'Income' ? '+' : '-'}{formatMoney(transaction.amount)}</td>
-              <td><div className="actions"><button className="secondary" disabled={mutation.busy} aria-label={`Muuda ${transaction.description}`} onClick={() => edit(transaction)}>Muuda</button>
-                <button className="secondary" disabled={mutation.busy} aria-label={`Kustuta ${transaction.description}`} onClick={() => { setDeleting(transaction); mutation.clearError() }}>Kustuta</button></div></td>
+              <td><div className="actions"><button className="secondary" disabled={mutation.busy} aria-label={t('Muuda {name}', { name: transaction.description })} onClick={() => edit(transaction)}>{t('Muuda')}</button>
+                <button className="secondary" disabled={mutation.busy} aria-label={t('Kustuta {name}', { name: transaction.description })} onClick={() => { setDeleting(transaction); mutation.clearError() }}>{t('Kustuta')}</button></div></td>
             </tr>)}</tbody></table></div>}
-        <div className="pagination"><p>{result.totalCount} kirjet · Leht {result.page} / {Math.max(1, result.totalPages)}</p><div className="actions">
-          <button className="secondary" disabled={query.page <= 1} onClick={() => setQuery(current => ({ ...current, page: current.page - 1 }))}>Eelmine</button>
-          <button className="secondary" disabled={query.page >= result.totalPages} onClick={() => setQuery(current => ({ ...current, page: current.page + 1 }))}>Järgmine</button>
+        <div className="pagination"><p>{t('{count} kirjet · Leht {page} / {total}', { count: result.totalCount, page: result.page, total: Math.max(1, result.totalPages) })}</p><div className="actions">
+          <button className="secondary" disabled={query.page <= 1} onClick={() => setQuery(current => ({ ...current, page: current.page - 1 }))}>{t('Eelmine')}</button>
+          <button className="secondary" disabled={query.page >= result.totalPages} onClick={() => setQuery(current => ({ ...current, page: current.page + 1 }))}>{t('Järgmine')}</button>
         </div></div>
       </>}
     </section>

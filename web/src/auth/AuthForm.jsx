@@ -1,8 +1,10 @@
+import { useI18n } from '../i18n/LanguageContext.js'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from './AuthContext.js'
 
 export default function AuthForm({ mode }) {
+  const { t, apiMessage } = useI18n()
   const registration = mode === 'register'
   const { login, register, notice } = useAuth()
   const [values, setValues] = useState({ email: '', displayName: '', password: '', confirmPassword: '' })
@@ -50,7 +52,7 @@ export default function AuthForm({ mode }) {
         const fields = {}
         for (const [name, messages] of Object.entries(problem.errors)) {
           const field = name.charAt(0).toLowerCase() + name.slice(1)
-          if (['email', 'displayName', 'password'].includes(field)) fields[field] = messages.join(' ')
+          if (['email', 'displayName', 'password'].includes(field)) fields[field] = messages
         }
         setErrors(fields)
         setError('Kontrolli sisestatud andmeid.')
@@ -62,33 +64,33 @@ export default function AuthForm({ mode }) {
 
   function field(name, label, type, autoComplete) {
     return <div className="field">
-      <label htmlFor={name}>{label}</label>
+      <label htmlFor={name}>{t(label)}</label>
       <input id={name} name={name} type={type} autoComplete={autoComplete}
         value={values[name]} onChange={change} disabled={busy}
         aria-invalid={Boolean(errors[name])} aria-describedby={errors[name] ? `${name}-error` : undefined} />
-      {errors[name] && <p className="field-error" id={`${name}-error`}>{errors[name]}</p>}
+      {errors[name] && <p className="field-error" id={`${name}-error`}>{Array.isArray(errors[name]) ? errors[name].map(item => apiMessage(item)).join(' ') : t(errors[name])}</p>}
     </div>
   }
 
   return <section className="card auth-card" aria-labelledby="form-title">
-    <p className="eyebrow">Isiklik eelarve</p>
-    <h1 id="form-title">{registration ? 'Loo konto' : 'Tere tulemast'}</h1>
-    <p className="intro">{registration ? 'Alusta oma tulude ja kulude jälgimist.' : 'Logi sisse, et oma eelarvet vaadata.'}</p>
-    {notice && <p className="notice" role="status">{notice}</p>}
+    <p className="eyebrow">{t('Isiklik eelarve')}</p>
+    <h1 id="form-title">{registration ? t('Loo konto') : t('Tere tulemast')}</h1>
+    <p className="intro">{registration ? t('Alusta oma tulude ja kulude jälgimist.') : t('Logi sisse, et oma eelarvet vaadata.')}</p>
+    {notice && <p className="notice" role="status">{t(notice)}</p>}
     <form noValidate onSubmit={submit}>
       {registration && field('displayName', 'Nimi', 'text', 'name')}
       {field('email', 'E-post', 'email', 'email')}
       {field('password', 'Parool', 'password', registration ? 'new-password' : 'current-password')}
       {registration && field('confirmPassword', 'Parool uuesti', 'password', 'new-password')}
-      {registration && <p className="hint">Vähemalt 8 märki.</p>}
-      {error && <p className="error" role="alert">{error}</p>}
-      {Object.values(errors).some(Boolean) && <span className="sr-only" role="alert">Kontrolli vormi välju.</span>}
+      {registration && <p className="hint">{t('Vähemalt 8 märki.')}</p>}
+      {error && <p className="error" role="alert">{t(error)}</p>}
+      {Object.values(errors).some(Boolean) && <span className="sr-only" role="alert">{t('Kontrolli vormi välju.')}</span>}
       <button className="submit" type="submit" disabled={busy}>
-        {busy ? 'Palun oota...' : registration ? 'Loo konto' : 'Logi sisse'}
+        {busy ? t('Palun oota...') : registration ? t('Loo konto') : t('Logi sisse')}
       </button>
     </form>
-    <p className="form-footer">{registration ? 'Konto on juba olemas? ' : 'Sul ei ole veel kontot? '}
-      <Link to={registration ? '/login' : '/register'}>{registration ? 'Logi sisse' : 'Loo konto'}</Link>
+    <p className="form-footer">{registration ? t('Konto on juba olemas? ') : t('Sul ei ole veel kontot? ')}
+      <Link to={registration ? '/login' : '/register'}>{registration ? t('Logi sisse') : t('Loo konto')}</Link>
     </p>
   </section>
 }
