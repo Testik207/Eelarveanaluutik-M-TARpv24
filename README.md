@@ -40,6 +40,9 @@ The language selector switches the interface between Estonian, Russian and
 English. The browser remembers the choice. Dates and euro amounts follow the
 selected language; category names and transaction descriptions stay as entered.
 
+[Russian user and demonstration guide](docs/USER-GUIDE-RU.md) includes a sample
+CSV, expected totals and a walkthrough of the website, Swagger and project code.
+
 ## Manual setup
 
 The single-command launcher is for local development on Windows x64 and Linux
