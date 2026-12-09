@@ -8,3 +8,10 @@ export function monthLabel(value, short = false) {
   return new Intl.DateTimeFormat('et-EE', { month: short ? 'short' : 'long', year: short ? '2-digit' : 'numeric', timeZone: 'UTC' })
     .format(new Date(`${value}-01T12:00:00Z`))
 }
+
+export function monthRange(month) {
+  const [year, value] = month.split('-').map(Number)
+  const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0)
+  const days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][value - 1]
+  return { from: `${month}-01`, to: `${month}-${days}` }
+}
