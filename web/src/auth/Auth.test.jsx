@@ -8,6 +8,8 @@ import AuthProvider from './AuthProvider.jsx'
 import { useAuth } from './AuthContext.js'
 import { expiredMessage, sessionKey } from './session.js'
 
+vi.mock('../components/DashboardPanels.jsx', () => ({ default: () => null }))
+
 const profile = { id: 'user-id', displayName: 'Mari', email: 'mari@example.com', role: 'User' }
 const response = (data, status = 200) => ({ ok: status < 400, status, json: async () => data })
 const session = (lifetime = 60_000) => ({ accessToken: 'test-token', expiresAtUtc: new Date(Date.now() + lifetime).toISOString() })
@@ -56,7 +58,7 @@ describe('account forms', () => {
     await fillLogin(user)
     await user.type(screen.getByLabelText('Parool uuesti'), 'correct-password')
     await user.click(screen.getByRole('button', { name: 'Loo konto' }))
-    expect(await screen.findByRole('heading', { name: 'Tere, Mari!' })).toBeVisible()
+    expect(await screen.findByRole('heading', { name: 'Ülevaade' })).toBeVisible()
     expect(fetchMock.mock.calls[0][0]).toBe('/api/auth/register')
     expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ email: profile.email, displayName: 'Mari', password: 'correct-password' })
   })

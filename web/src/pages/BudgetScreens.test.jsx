@@ -8,6 +8,8 @@ import Dashboard from './Dashboard.jsx'
 import Transactions from './Transactions.jsx'
 import { today } from '../format.js'
 
+vi.mock('../components/DashboardPanels.jsx', () => ({ default: () => null }))
+
 const food = { id: 'food', name: 'Toit' }
 const user = { displayName: 'Mari' }
 const initialSummary = { income: 100, expenses: 20, balance: 80, budgetAmount: null, remainingBudget: null, isOverBudget: false }
