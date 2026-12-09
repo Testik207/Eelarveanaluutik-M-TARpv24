@@ -10,6 +10,7 @@ import Categories from './pages/Categories.jsx'
 import Rules from './pages/Rules.jsx'
 import Imports from './pages/Imports.jsx'
 import Reports from './pages/Reports.jsx'
+import Icon from './components/Icon.jsx'
 import './App.css'
 
 const Analytics = lazy(() => import('./pages/Analytics.jsx'))
@@ -34,7 +35,7 @@ function AuthRoutes() {
       <button type="button" className="secondary" onClick={logout}>Logi välja</button></div>
   </section></main>
   const authPage = mode => user ? <Navigate to={location.state?.from || '/'} replace /> :
-    <main className="page"><header className="brand">Eelarveanalüütik<span>Tulud. Kulud. Selge ülevaade.</span></header>
+    <main className="page"><header className="brand auth-brand"><Icon name="logo" />Eelarveanalüütik</header>
       <AuthForm key={mode} mode={mode} /></main>
   return <Routes>
     <Route path="/login" element={authPage('login')} />
